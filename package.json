@@ -1,0 +1,10 @@
+{
+  "name": "agent-tab",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24.2" },
+  "scripts": {
+    "install-host": "node install.mjs",
+    "test": "node --test --no-warnings host/*.test.mjs"
+  }
+}

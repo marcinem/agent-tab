@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working cues: four options</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='2' width='12' height='12' rx='1.5' fill='%2379b8e8' transform='rotate(-6 8 8)'/%3E%3C/svg%3E">
+<style>
+/* ---- copied from extension/newtab.css: fonts, tokens, resets ---- */
+@font-face { font-family: "Archivo"; src: url("fonts/Archivo-Variable.ttf") format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; font-display: block; }
+@font-face { font-family: "Martian Mono"; src: url("fonts/MartianMono-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+
+:root {
+  color-scheme: light dark;
+  /* spacing scale: 4 8 12 16 24 32 48 64 96 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s12: 48px; --s16: 64px; --s24: 96px;
+  --font: "Archivo", system-ui, -apple-system, sans-serif;
+  --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --bg: oklch(0.97 0.012 85);
+  --fg: oklch(0.21 0.012 85);
+  --muted: oklch(0.46 0.012 85);
+  --shape-shadow: 0 28px 44px -20px oklch(0.40 0.10 50 / 0.35);
+
+  /* the six colours the shapes are cut from */
+  --yellow: oklch(0.91 0.15 95);
+  --orange: oklch(0.77 0.17 50);
+  --pink: oklch(0.81 0.13 5);
+  --green: oklch(0.85 0.15 150);
+  --sky: oklch(0.81 0.10 235);
+  --lilac: oklch(0.81 0.10 300);
+
+  /* the field, one set of three washes per state */
+  --needs-1: oklch(0.87 0.11 60);  --needs-2: oklch(0.89 0.09 15);  --needs-3: oklch(0.93 0.11 95);
+  --run-1: oklch(0.88 0.08 232);   --run-2: oklch(0.91 0.10 160);   --run-3: oklch(0.92 0.08 65);
+  --rest-1: oklch(0.92 0.05 300);  --rest-2: oklch(0.94 0.045 222); --rest-3: oklch(0.95 0.055 72);
+  --fog: oklch(0.925 0.006 85);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .7 -.29'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* notes */
+  --note-needs: oklch(0.92 0.13 95);
+  --note-failed: oklch(0.83 0.11 30);
+  --note-running: oklch(0.88 0.07 232);
+  --note-done: oklch(0.91 0.09 160);
+  --note-paper: oklch(0.985 0.005 85);
+  --note-grey: oklch(0.90 0.004 85);
+  --note-faded: oklch(0.97 0.015 85);
+  --note-ink: oklch(0.21 0.02 85);
+  --note-muted: oklch(0.36 0.03 85);
+  --note-cell: oklch(0.21 0.02 85 / 0.18);
+  --note-shadow: 0 1px 2px oklch(0.30 0.05 60 / 0.14), 0 14px 22px -12px oklch(0.30 0.05 60 / 0.38);
+  --note-flat: 0 1px 2px oklch(0.30 0.05 60 / 0.14);
+  --note-lift: 0 30px 40px -16px oklch(0.30 0.05 60 / 0.42);
+  --tape: oklch(0.99 0.02 95 / 0.62);
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .3 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: oklch(0.165 0.008 85);
+    --fg: oklch(0.94 0.008 85);
+    --muted: oklch(0.70 0.01 85);
+    --shape-shadow: 0 28px 44px -20px oklch(0 0 0 / 0.6);
+    --yellow: oklch(0.84 0.14 95);
+    --orange: oklch(0.71 0.16 50);
+    --pink: oklch(0.70 0.13 5);
+    --green: oklch(0.75 0.13 150);
+    --sky: oklch(0.70 0.10 235);
+    --lilac: oklch(0.70 0.10 300);
+    --needs-1: oklch(0.31 0.08 50);  --needs-2: oklch(0.27 0.07 15);  --needs-3: oklch(0.29 0.06 90);
+    --run-1: oklch(0.28 0.07 240);   --run-2: oklch(0.27 0.06 165);   --run-3: oklch(0.25 0.04 60);
+    --rest-1: oklch(0.25 0.045 300); --rest-2: oklch(0.24 0.04 230);  --rest-3: oklch(0.23 0.03 70);
+    --fog: oklch(0.21 0.004 85);
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 -.27'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --note-needs: oklch(0.85 0.13 95);
+    --note-failed: oklch(0.75 0.12 30);
+    --note-running: oklch(0.79 0.08 232);
+    --note-done: oklch(0.82 0.10 160);
+    --note-paper: oklch(0.90 0.01 85);
+    --note-grey: oklch(0.72 0.005 85);
+    --note-faded: oklch(0.84 0.02 85);
+    --note-muted: oklch(0.31 0.03 85);
+    --note-shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 14px 22px -12px oklch(0 0 0 / 0.7);
+    --note-flat: 0 1px 2px oklch(0 0 0 / 0.4);
+    --note-lift: 0 30px 40px -16px oklch(0 0 0 / 0.75);
+    --tape: oklch(0.97 0.02 95 / 0.4);
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 15px/1.4 var(--font); -webkit-font-smoothing: antialiased; }
+h1, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+.mono { font-family: var(--mono); font-size: 11px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---- copied from extension/newtab.css: the note ---- */
+.notes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s8) var(--s6); max-width: min(1180px, 100% - 380px); }
+
+/* ---- a note: one thread, one piece of paper ---- */
+.note {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s4);
+  width: 208px; min-height: 196px; padding: var(--s4); margin-top: var(--mt, 0px);
+  background: var(--paper-grain), var(--note-done); color: var(--note-ink); text-decoration: none;
+  border-radius: 3px 3px 10px 3px; box-shadow: var(--note-shadow);
+  rotate: var(--r, 0deg); translate: 0 0; scale: 1;
+  transition: translate 180ms var(--ease), scale 180ms var(--ease), rotate 180ms var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.note::after { /* the deeper shadow of a lifted note fades in, so the shadow itself never animates */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--note-lift); opacity: 0; z-index: -1; transition: opacity 180ms var(--ease); pointer-events: none;
+}
+/* lift toward the hand: up, a little larger, most of the tilt gone */
+@media (hover: hover) and (pointer: fine) {
+  a.note:hover, button.note:hover { translate: 0 -6px; scale: 1.03; rotate: calc(var(--r, 0deg) * 0.25); z-index: 2; }
+  a.note:hover::after, button.note:hover::after { opacity: 1; }
+}
+a.note:focus-visible, button.note:focus-visible { translate: 0 -6px; scale: 1.03; rotate: calc(var(--r, 0deg) * 0.25); z-index: 2; }
+a.note:focus-visible::after, button.note:focus-visible::after { opacity: 1; }
+a.note:active, button.note:active { translate: 0 -2px; scale: 0.985; transition-duration: 90ms; }
+.note:focus-visible, h1:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+li:nth-child(6n+1) > .note { --r: -1.8deg; --mt: 6px; --sw: 1deg; --at: 6.4s; --ad: -1s; }
+li:nth-child(6n+2) > .note { --r: 1.4deg; --mt: 0px; --sw: -0.9deg; --at: 7.7s; --ad: -4s; }
+li:nth-child(6n+3) > .note { --r: -0.8deg; --mt: 14px; --sw: 0.8deg; --at: 5.6s; --ad: -2.5s; }
+li:nth-child(6n+4) > .note { --r: 2deg; --mt: 4px; --sw: -1.1deg; --at: 8.3s; --ad: -6s; }
+li:nth-child(6n+5) > .note { --r: -1.3deg; --mt: 10px; --sw: 0.9deg; --at: 6.9s; --ad: -3.3s; }
+li:nth-child(6n) > .note { --r: 0.9deg; --mt: 2px; --sw: -0.8deg; --at: 7.2s; --ad: -5.1s; }
+
+.note.needs { background-color: var(--note-needs); width: 248px; min-height: 232px; padding: var(--s6) var(--s4) var(--s4); }
+.note.failed { background-color: var(--note-failed); }
+.note.running { background-color: var(--note-running); animation: sway var(--at, 7s) ease-in-out var(--ad, 0s) infinite alternate; }
+.note .project { font-size: 12.5px; color: var(--note-muted); overflow-wrap: anywhere; }
+.note .title { margin-top: var(--s1); font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.note.needs .title { font-size: 19px; font-weight: 500; letter-spacing: -0.01em; }
+.note .foot { display: grid; gap: var(--s2); color: var(--note-muted); }
+.note .state { color: var(--note-ink); }
+.ctx { display: flex; align-items: center; gap: var(--s2); }
+.cells { display: flex; gap: 2px; flex: 1; max-width: 72px; }
+.cells i { flex: 1; height: 8px; border-radius: 2px; background: var(--note-cell); }
+.cells i.on { background: var(--note-ink); }
+@keyframes sway { to { transform: translateY(-3px) rotate(var(--sw, 1deg)); } }
+
+/* ---- this page only ---- */
+body { background:
+  radial-gradient(48% 58% at 16% 22%, var(--run-1), transparent 72%),
+  radial-gradient(46% 56% at 44% 86%, var(--run-2), transparent 72%),
+  radial-gradient(42% 52% at 86% 12%, var(--run-3), transparent 72%), var(--bg) fixed; min-height: 100dvh; }
+main { padding: var(--s12); display: grid; gap: var(--s24); }
+.notes { max-width: 1160px; }
+.label { background: var(--paper-grain), var(--note-paper); color: var(--note-ink); box-shadow: var(--note-shadow); border-radius: 3px; padding: var(--s4); max-width: 720px; margin-bottom: var(--s8); display: flex; gap: var(--s6); align-items: flex-start; justify-content: space-between; rotate: -0.4deg; }
+.label h2 { margin: 0 0 var(--s1); font-size: 19px; font-weight: 500; }
+.label p { color: var(--note-muted); max-width: 44em; }
+.label button { flex: none; padding: var(--s2) var(--s4); border-radius: 999px; background: var(--note-ink); color: var(--note-paper); font-weight: 500; transition: scale 160ms var(--ease); }
+.label button:hover { scale: 1.03; }
+.label button:focus-visible, .note:focus-visible { outline: 2px solid var(--note-ink); outline-offset: 3px; }
+.note { isolation: isolate; }
+/* the stop: the note turns mint by fading a layer in, the same way the extension changes a note's group */
+.note .to-done { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--paper-grain), var(--note-done); opacity: 0; transition: opacity 260ms var(--ease); pointer-events: none; }
+.note.stopped .to-done { opacity: 1; }
+.note.stopped { animation: none; }
+
+/* every cue reads its beat from the note: --ad is the note's own offset, --cd stretches the loop a little,
+   so no two notes ever line up. --seek only exists to capture still frames (?t=ms). */
+li:nth-child(5n+1) > .note { --cd: 1; }
+li:nth-child(5n+2) > .note { --cd: 1.13; }
+li:nth-child(5n+3) > .note { --cd: 0.91; }
+li:nth-child(5n+4) > .note { --cd: 1.07; }
+li:nth-child(5n) > .note { --cd: 0.96; }
+.seek *, .seek *::before, .seek *::after { animation-play-state: paused !important; }
+
+/* 1. Paper in a breeze: the note hangs from its top edge and its bottom lifts twice, then rests */
+.o1 .note.running { transform-origin: 50% 0; animation: flutter calc(5.2s * var(--cd)) ease-in-out calc(var(--ad) + var(--seek, 0s)) infinite; }
+.o1 .note.running::after { animation: flutter-shadow calc(5.2s * var(--cd)) ease-in-out calc(var(--ad) + var(--seek, 0s)) infinite; }
+@keyframes flutter { 0%, 52%, 100% { transform: perspective(600px) rotateX(0deg); } 64% { transform: perspective(600px) rotateX(-13deg); } 75% { transform: perspective(600px) rotateX(-4deg); } 86% { transform: perspective(600px) rotateX(-9deg); } }
+@keyframes flutter-shadow { 0%, 52%, 100% { opacity: 0; } 64% { opacity: 0.9; } 75% { opacity: 0.3; } 86% { opacity: 0.6; } }
+.o1 .note.stopped, .o1 .note.stopped::after { animation: none; }
+
+/* 2. Writing: a pencil line keeps being written across the note, then lifts off and starts again.
+      The reveal is two opposite translates (window moves right, drawing moves left), so only transform changes. */
+.write { position: relative; display: block; width: 132px; height: 14px; animation: write-fade calc(3.6s * var(--cd)) linear calc(var(--ad) + var(--seek, 0s)) infinite; }
+.write .win { display: block; width: 100%; height: 100%; overflow: hidden; transform: translateX(-100%); animation: write-win calc(3.6s * var(--cd)) linear calc(var(--ad) + var(--seek, 0s)) infinite; }
+.write svg { display: block; width: 132px; height: 14px; transform: translateX(100%); animation: write-ink calc(3.6s * var(--cd)) linear calc(var(--ad) + var(--seek, 0s)) infinite; }
+.write .tip { position: absolute; left: -2px; top: 1px; width: 5px; height: 5px; border-radius: 50%; background: var(--note-ink); animation: write-tip calc(3.6s * var(--cd)) linear calc(var(--ad) + var(--seek, 0s)) infinite; }
+@keyframes write-win { 0% { transform: translateX(-100%); } 62%, 100% { transform: translateX(0); } }
+@keyframes write-ink { 0% { transform: translateX(100%); } 62%, 100% { transform: translateX(0); } }
+@keyframes write-tip { 0% { transform: translate(0, 6px); } 8% { transform: translate(11px, 0); } 16% { transform: translate(21px, 7px); } 24% { transform: translate(32px, 0); } 32% { transform: translate(42px, 7px); } 40% { transform: translate(53px, 1px); } 48% { transform: translate(64px, 7px); } 55% { transform: translate(98px, 5px); } 62% { transform: translate(132px, 6px); opacity: 1; } 68%, 100% { transform: translate(134px, 2px); opacity: 0; } }
+@keyframes write-fade { 0%, 82% { opacity: 0.8; } 96%, 100% { opacity: 0; } }
+.note.stopped .write, .note.stopped .write * { animation: none; }
+.note.stopped .write { opacity: 0; transition: opacity 200ms var(--ease); }
+
+/* 3. Orbit: a small ring by the status, with a dot going round it like a second hand */
+.orbit { position: relative; display: inline-block; width: 12px; height: 12px; margin-right: var(--s2); vertical-align: -2px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--note-cell); }
+.orbit i { position: absolute; inset: 0; animation: orbit calc(2.4s * var(--cd)) linear calc(var(--ad) + var(--seek, 0s)) infinite; }
+.orbit i::before { content: ""; position: absolute; left: 50%; top: -1.5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--note-ink); }
+.orbit::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--note-ink); transform: scale(0); transition: transform 200ms var(--ease); }
+@keyframes orbit { to { transform: rotate(360deg); } }
+.note.stopped .orbit i { animation: none; opacity: 0; transition: opacity 200ms var(--ease); }
+.note.stopped .orbit::after { transform: scale(1); }
+
+/* 4. Typing dots: three dots after the time rise and settle in turn */
+.dots { display: inline-flex; gap: 3px; margin-left: var(--s2); vertical-align: 1px; transition: opacity 200ms var(--ease); }
+.dots i { width: 3px; height: 3px; border-radius: 50%; background: var(--note-ink); opacity: 0.35; animation: dot calc(1.6s * var(--cd)) ease-in-out calc(var(--ad) + var(--seek, 0s) + var(--i) * 0.18s) infinite; }
+.dots i:nth-child(1) { --i: 0; } .dots i:nth-child(2) { --i: 1; } .dots i:nth-child(3) { --i: 2; }
+@keyframes dot { 0%, 45%, 100% { transform: translateY(0); opacity: 0.35; } 22% { transform: translateY(-4px); opacity: 1; } }
+.note.stopped .dots { opacity: 0; }
+.note.stopped .dots i { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .write .win, .write svg { transform: none; } .write .tip { display: none; }
+}
+@media (max-width: 560px) { main { padding: var(--s4); } .label { flex-direction: column; } .notes { max-width: none; } }
+</style>
+</head>
+<body>
+<main id="main"></main>
+<script>
+const THREADS = [
+  ['agent-tab', 'Design the empty state', 21, '3 min'], ['storefront', 'Add product search with typo tolerance', 87, '11 min'],
+  [null, 'Compare three queue libraries', 10, '24 min'], ['mobile-app', 'Upgrade to the new navigation API', 51, '51 min'],
+  ['docs-site', 'Check every link in the API reference', 30, '58 min'], ['billing-api', 'Backfill currency codes on old invoices', 92, '1 h'],
+  ['storefront', 'Profile the slow category page', 33, '7 min'], ['docs-site', 'Translate the quick start to German', 12, '14 min'],
+  ['billing-api', 'Add retries to the webhook sender', 61, '19 min'], ['mobile-app', 'Fix the flaky login screenshot test', 44, '33 min'],
+];
+const OPTIONS = [
+  ['Paper in a breeze', 'The whole note hangs from its top edge. Every five seconds or so its bottom edge lifts twice and settles, and its shadow deepens with it.'],
+  ['Writing', 'A pencil line is written across the note under the title, a dot leading it. It lifts off and starts again a moment later.'],
+  ['Orbit', 'A small ring sits before the status and a dot goes round it like a second hand.'],
+  ['Typing dots', 'Three dots after the time rise and settle one after another.'],
+];
+const SCRIBBLE = '<svg viewBox="0 0 132 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8 C5 1 8 1 11 2 C13 4 10 11 21 9 C25 2 29 0 32 2 C34 5 31 11 42 9 C46 3 50 1 53 3 C55 6 53 10 64 9 C74 8 84 6 96 7 S120 9 130 7"/></svg>';
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+const q = new URLSearchParams(location.search), only = +q.get('only') || 0;
+if (q.has('t')) { document.documentElement.classList.add('seek'); document.documentElement.style.setProperty('--seek', `-${+q.get('t')}ms`); }
+
+OPTIONS.forEach(([name, text], k) => {
+  const n = k + 1; if (only && only !== n) return;
+  const sec = el('section', `o${n}`), label = el('div', 'label'), words = el('div'), btn = el('button', null, 'Stop'), ul = el('ul', 'notes');
+  words.append(el('h2', null, `${n}. ${name}`), el('p', null, text));
+  label.append(words, btn);
+  THREADS.forEach(([project, title, p, time]) => {
+    const a = el('a', 'note running'); a.href = '#';
+    const head = el('div'); if (project) head.append(el('div', 'project', project)); head.append(el('div', 'title', title));
+    const foot = el('div', 'foot'), ctx = el('div', 'ctx'), cells = el('span', 'cells'), state = el('div', 'state mono');
+    for (let i = 0; i < 8; i++) cells.append(el('i', i < Math.max(1, Math.round(p / 12.5)) ? 'on' : ''));
+    ctx.append(cells, el('span', 'mono', `${p}%`));
+    const said = el('span', null, `running for ${time}`);
+    if (n === 2) { const w = el('span', 'write'); w.innerHTML = `<span class="win">${SCRIBBLE}</span><i class="tip"></i>`; foot.append(w); }
+    if (n === 3) { const o = el('span', 'orbit'); o.append(el('i')); state.append(o); }
+    state.append(said);
+    if (n === 4) { const d = el('span', 'dots'); d.append(el('i'), el('i'), el('i')); state.append(d); }
+    foot.append(ctx, state);
+    a.append(el('span', 'to-done'), head, foot);
+    a.said = said; a.time = time;
+    const li = el('li'); li.append(a); ul.append(li);
+  });
+  // the element whose loop ends is the moment each cue may stop: never mid-gesture
+  const clock = { 1: (a) => a, 2: (a) => a.querySelector('.win'), 3: (a) => a.querySelector('.orbit i'), 4: (a) => a.querySelector('.dots i:last-child') }[n];
+  btn.onclick = () => {
+    const stopping = btn.textContent === 'Stop';
+    btn.textContent = stopping ? 'Start again' : 'Stop';
+    ul.querySelectorAll('.note').forEach((a) => {
+      clearTimeout(a.stopTimer);
+      if (!stopping) { a.classList.remove('stopped'); a.said.textContent = `running for ${a.time}`; return; }
+      const done = () => { a.classList.add('stopped'); a.said.textContent = 'finished now'; };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+      // wait for the loop in progress to reach its end, so the cue never stops mid-gesture
+      const timing = clock(a).getAnimations()[0]?.effect.getComputedTiming();
+      a.stopTimer = setTimeout(done, timing ? (1 - (timing.progress ?? 1)) * timing.duration : 0);
+    });
+  };
+  sec.append(label, ul);
+  if (q.has('autostop')) setTimeout(() => btn.click(), 300); // for capturing the stopped state
+  document.getElementById('main').append(sec);
+});
+document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('seek', document.hidden || q.has('t')));
+</script>
+</body>
+</html>

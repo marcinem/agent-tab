@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" class="instant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>New tab</title>
+  <link rel="icon" id="favicon" href="icon.svg">
+  <link rel="preload" href="fonts/Archivo-Variable.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="newtab.css">
+</head>
+<body data-state="connecting">
+  <div class="field" aria-hidden="true">
+    <div class="wash"><i class="w-rest"><b></b><b></b><b></b><b></b></i><i class="w-needs"><b></b><b></b><b></b><b></b></i><i class="w-run"><b></b><b></b><b></b><b></b></i><i class="w-fog"></i></div>
+    <div class="grain"></div>
+    <div class="plus"></div>
+    <div class="stage">
+      <!-- each shape sits in its own full-size layer: the layer flees the pointer, the shape inside keeps drifting -->
+      <div class="flee"><div class="shape pebble"></div></div><div class="flee"><div class="shape sun"></div></div><div class="flee"><div class="shape pill"></div></div>
+      <div class="flee"><div class="shape arch"></div></div><div class="flee"><div class="shape dot"></div></div><div class="flee"><div class="shape dot small"></div></div>
+    </div>
+  </div>
+  <div class="board" id="board">
+    <header class="top">
+      <h1 id="headline" aria-live="polite" tabindex="-1"></h1>
+      <aside class="strip" id="strip" aria-label="Date and Codex limits" hidden></aside>
+    </header>
+    <main><ul class="notes" id="notes"></ul></main>
+  </div>
+  <script src="newtab.js"></script>
+</body>
+</html>

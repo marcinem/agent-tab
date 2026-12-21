@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Agent tab",
+  "description": "Your T3 Code sessions on every new tab: what needs you, what's running, what's done.",
+  "version": "0.1.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAognCyryjljqf2DIbSuQQVVywgEhK4TGwPurBJX4alFauQPYOpAaMNutTox1RUxtFsPpJOWX70jlSUKDOef9uuf0U+zhWMjZEb4K0+72QTsoOGCoODAGH0IJmss0exPMjAs0FVYsb0lnK94GuFrVjJJarjOULGC9YZfphIsW6DjIGZbhFC3UQEcibYqK86VPdgHTMwm+Lz+2LGSxRvHCDfqnpQd+rOXHZOA9W9IFMEIvdYx89l05y29p6mrArTA9zUaAk9ialp03mx+tDdv/OeFvKKqEF4ABAR++JMkKhYkPf1OdroEIN/9t80evFWPmB6CZQmNdaLx5JjtklkGqxzQIDAQAB",
+  "permissions": ["nativeMessaging"],
+  "background": { "service_worker": "background.js" },
+  "chrome_url_overrides": { "newtab": "newtab.html" },
+  "action": { "default_title": "Agent tab" }
+}

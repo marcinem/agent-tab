@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New tab</title>
+<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='2' width='12' height='12'/%3E%3C/svg%3E">
+<style>
+/* Type: Archivo (variable, width + weight, OFL) for everything read as language,
+   Martian Mono (OFL) for everything read as a measurement. Files in design/fonts. */
+@font-face { font-family: "Archivo"; src: url("fonts/Archivo-Variable.ttf") format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Martian Mono"; src: url("fonts/MartianMono-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Martian Mono"; src: url("fonts/MartianMono-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  /* spacing scale: 4 8 12 16 24 32 48 64 96 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s12: 48px; --s16: 64px; --s24: 96px;
+  --r-row: 8px;       /* rows, buttons */
+  --r-float: 12px;    /* floating switcher: 8px inner button radius + 4px padding */
+  --font: "Archivo", system-ui, -apple-system, sans-serif;
+  --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* palette, light. One warm hue (85) for every neutral, one signal colour. */
+  --bg: oklch(0.975 0.006 85);
+  --surface: oklch(0.94 0.009 85);
+  --fg: oklch(0.21 0.012 85);
+  --muted: oklch(0.46 0.012 85);
+  --line: oklch(0.885 0.009 85);
+  --hover: oklch(0.945 0.008 85);
+  --signal: oklch(0.84 0.165 84);
+  --on-signal: oklch(0.21 0.03 80);
+  --on-signal-muted: oklch(0.37 0.055 80);
+  --on-signal-line: oklch(0.72 0.14 82);
+  --needs: oklch(0.62 0.15 65);
+  --running: oklch(0.50 0.13 245);
+  --done: oklch(0.50 0.11 150);
+  --failed: oklch(0.52 0.19 27);
+  --ring: oklch(0.50 0.13 245);
+  --shadow: 0 8px 24px oklch(0.21 0.012 85 / 0.16);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: oklch(0.165 0.006 85);
+  --surface: oklch(0.205 0.008 85);
+  --fg: oklch(0.94 0.008 85);
+  --muted: oklch(0.70 0.01 85);
+  --line: oklch(0.29 0.008 85);
+  --hover: oklch(0.225 0.008 85);
+  --signal: oklch(0.82 0.16 84);
+  --needs: oklch(0.80 0.15 80);
+  --running: oklch(0.76 0.11 245);
+  --done: oklch(0.78 0.12 150);
+  --failed: oklch(0.74 0.15 27);
+  --ring: oklch(0.76 0.11 245);
+  --shadow: 0 8px 24px oklch(0 0 0 / 0.5);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 15px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.mono { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+.page { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 100dvh; }
+
+/* ---- the lamp: left half of the page. Its colour and its numeral are the status. ---- */
+.lamp {
+  container-type: inline-size;
+  position: sticky; top: 0; height: 100dvh;
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--s8);
+  padding: var(--s8) var(--s12) var(--s12);
+  background: var(--surface);
+  transition: background-color 200ms var(--ease), color 200ms var(--ease);
+}
+[data-state="needs"] .lamp {
+  background: var(--signal);
+  /* re-scope the semantic tokens so everything inside stays readable on the signal colour */
+  --fg: var(--on-signal); --muted: var(--on-signal-muted); --line: var(--on-signal-line); --ring: var(--on-signal);
+  color: var(--fg);
+}
+[data-state="empty"] .lamp { background: var(--bg); }
+
+.lamp-top { display: flex; justify-content: space-between; gap: var(--s4); color: var(--muted); font-size: 13px; }
+.lamp-top span:first-child { color: var(--fg); font-weight: 500; }
+
+.numeral {
+  display: block; font-weight: 500; font-stretch: 62%; line-height: 0.8;
+  font-size: min(64cqi, 44dvh); letter-spacing: -0.03em; font-variant-numeric: tabular-nums lining-nums;
+  margin: 0 0 var(--s6) -0.04em;
+}
+[data-state="running"] .numeral { color: var(--running); }
+[data-state="empty"] .numeral { font-size: min(38cqi, 40dvh); color: var(--muted); letter-spacing: -0.02em; }
+h1 { font-size: clamp(28px, 7.5cqi, 44px); line-height: 1.08; font-weight: 500; letter-spacing: -0.02em; text-wrap: balance; max-width: 14em; }
+.sub { margin-top: var(--s3); color: var(--muted); font-size: 17px; line-height: 1.4; max-width: 30em; text-wrap: pretty; }
+.cta {
+  display: inline-block; margin-top: var(--s6); padding: var(--s3) var(--s4); border-radius: var(--r-row);
+  background: var(--fg); color: var(--bg); font-weight: 500; text-decoration: none;
+  transition: opacity 120ms var(--ease);
+}
+[data-state="needs"] .cta { color: var(--signal); }
+.cta:hover { opacity: 0.86; }
+
+/* running only: one lit cell walks a strip. Each move is a single instant step, nothing eases or bounces. */
+.scan { display: flex; gap: var(--s1); margin-top: var(--s6); max-width: 360px; }
+.scan i { flex: 1; height: var(--s2); background: var(--line); }
+.scan i.on { background: var(--running); }
+
+/* plan limits */
+.limits { display: grid; gap: var(--s2); font-size: 13px; }
+.limits-head { display: flex; justify-content: space-between; gap: var(--s4); color: var(--muted); padding-bottom: var(--s2); border-bottom: 1px solid var(--line); }
+.limit { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 3.2em auto; align-items: center; gap: var(--s3); }
+.limit .mono:last-child { color: var(--muted); text-align: right; white-space: nowrap; min-width: 9em; }
+.cells { display: flex; gap: 2px; }
+.cells i { flex: 1; height: 10px; background: var(--line); }
+.cells i.on { background: var(--fg); }
+
+/* ---- right half: the threads ---- */
+.content { padding: var(--s16) var(--s16) var(--s24) var(--s12); min-width: 0; }
+.content > * { max-width: 720px; }
+section + section { margin-top: var(--s12); }
+h2 {
+  display: flex; justify-content: space-between; gap: var(--s4);
+  font-size: 13px; font-weight: 400; color: var(--muted);
+  padding: 0 var(--s3) var(--s2); margin-bottom: var(--s1); border-bottom: 1px solid var(--line);
+}
+.row {
+  display: grid; grid-template-columns: 12px minmax(0, 1fr) auto auto; align-items: center; gap: var(--s3);
+  padding: var(--s2) var(--s3); border-radius: var(--r-row); text-decoration: none;
+  transition: background-color 120ms var(--ease);
+}
+a.row:hover { background: var(--hover); }
+a.row:focus-visible { outline-offset: -2px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; justify-self: center; background: var(--done); }
+.dot.needs { background: var(--needs); }
+.dot.failed { background: var(--failed); }
+.dot.running { background: var(--running); }
+.title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project { color: var(--muted); }
+.when { color: var(--muted); min-width: 17ch; text-align: right; white-space: nowrap; }
+.when.failed { color: var(--failed); }
+.ctx { display: flex; align-items: center; gap: var(--s2); color: var(--muted); }
+.ctx .cells { width: 44px; }
+.ctx .mono { min-width: 2.6em; text-align: right; }
+.ctx .cells i { height: 8px; }
+.ctx.high .cells i.on { background: var(--needs); }
+/* the group that needs you is set larger: it is the only thing on this side that should pull the eye */
+.needs-group .row { padding: var(--s3); font-size: 18px; }
+.needs-group .title { font-weight: 500; }
+.needs-group .project { font-weight: 400; }
+.more { margin: var(--s1) 0 0; padding: var(--s2) var(--s3); border-radius: var(--r-row); color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.more:hover { color: var(--fg); }
+
+/* empty and error share the plain column */
+.plain { display: grid; gap: var(--s6); align-content: center; min-height: 100dvh; }
+.plain p { max-width: 34em; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+.plain .quiet { color: var(--muted); font-size: 15px; }
+.cmd { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s3) var(--s3) var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r-row); max-width: 34em; }
+.cmd code { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+.cmd button { flex: none; padding: var(--s1) var(--s2); border-radius: var(--s1); color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.cmd button:hover { color: var(--fg); }
+.plain .detail { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; line-height: 1.6; max-width: 46em; }
+
+/* mock-only state switcher. It floats, so it is the one thing with a shadow. */
+.switcher {
+  position: fixed; right: var(--s4); bottom: var(--s4); z-index: 1; max-width: calc(100vw - var(--s8));
+  display: flex; flex-wrap: wrap; gap: var(--s1); padding: var(--s1);
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-float); box-shadow: var(--shadow); font-size: 13px;
+}
+.switcher button { padding: var(--s1) var(--s3); border-radius: var(--r-row); color: var(--muted); transition: background-color 120ms var(--ease); }
+.switcher button:hover { background: var(--hover); }
+.switcher button[aria-pressed="true"] { background: var(--surface); color: var(--fg); font-weight: 500; }
+.switcher .sep { width: 1px; background: var(--line); margin: var(--s1); }
+
+@media (max-width: 860px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .lamp { position: static; height: auto; padding: var(--s6) var(--s6) var(--s8); }
+  .numeral { font-size: min(44cqi, 240px); margin-bottom: var(--s4); }
+  [data-state="empty"] .numeral { font-size: 34cqi; }
+  .lamp-main { margin-top: var(--s8); }
+  .content { padding: var(--s8) var(--s3) 160px; }
+  .content.plain { padding: var(--s8) var(--s6) 160px; min-height: 0; }
+}
+@media (max-width: 560px) {
+  .ctx, .limit .mono:last-child { display: none; }
+  .limit { grid-template-columns: 7.5em minmax(0, 1fr) 3.2em; }
+  .when { min-width: 0; }
+  .row { align-items: start; }
+  .row .dot { margin-top: 0.5em; }
+  .title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .when { padding-top: 0.2em; }
+  .needs-group .row { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="lamp">
+    <div class="lamp-top"><span>Agent tab</span><span id="clock"></span></div>
+    <div class="lamp-main">
+      <h1><span class="numeral" id="numeral"></span><span id="headline"></span></h1>
+      <p class="sub" id="sub"></p>
+      <div id="lampExtra"></div>
+    </div>
+    <div class="limits" id="limits"></div>
+  </header>
+  <main class="content" id="content"></main>
+</div>
+
+<nav class="switcher" aria-label="Mockup state (not part of the product)">
+  <button data-state="needs">Needs you</button>
+  <button data-state="running">Running only</button>
+  <button data-state="empty">Empty</button>
+  <button data-state="error">Error</button>
+  <button data-state="long">Long list</button>
+  <span class="sep"></span>
+  <button data-theme="light">Light</button>
+  <button data-theme="dark">Dark</button>
+</nav>
+
+<script>
+// ---- fake data, same shape as host/host.mjs classify(), plus the fields that are not wired yet ----
+const NOW = Date.now(), min = (m) => new Date(NOW - m * 60000).toISOString();
+const t = (id, project, title, group, m, used, reason) => ({ id, project, title, group, reason, since: min(m), usedTokens: used, maxTokens: 1000000 });
+const NEEDS = [
+  t('a1', 'storefront', 'Move checkout to the new tax API', 'needs', 42, 143349, 'waiting'),
+  t('a2', 'docs-site', 'Rewrite the install guide for Windows', 'needs', 17, 388200, 'waiting'),
+  t('a3', 'billing-api', 'Fix flaky invoice rounding test', 'needs', 6, 61800, 'failed'),
+];
+const RUNNING = [
+  t('b1', 'agent-tab', 'Design the empty state', 'running', 3, 212400),
+  t('b2', 'storefront', 'Add product search with typo tolerance', 'running', 11, 874000),
+  t('b3', null, 'Compare three queue libraries', 'running', 24, 95300),
+  t('b4', 'mobile-app', 'Upgrade to the new navigation API', 'running', 51, 506700),
+];
+const DONE = [
+  t('c1', 'docs-site', 'Add dark mode to code samples', 'done', 9),
+  t('c2', 'billing-api', 'Paginate the invoices endpoint', 'done', 34),
+  t('c3', 'mobile-app', 'Remove the unused analytics wrapper', 'done', 68),
+];
+const LONG = [
+  ...NEEDS, t('a4', 'mobile-app', 'Choose between two offline sync strategies', 'needs', 4, 702100, 'waiting'),
+  ...RUNNING, t('b5', 'docs-site', 'Check every link in the API reference', 'running', 58, 301000), t('b6', 'billing-api', 'Backfill currency codes on old invoices', 'running', 73, 918500),
+  ...DONE,
+  t('c4', 'storefront', 'Lazy-load images below the fold', 'done', 95), t('c5', 'agent-tab', 'Write tests for classify', 'done', 122),
+  t('c6', 'storefront', 'Rename cart events to match the tracking plan', 'done', 170), t('c7', null, 'Summarise last week\u2019s error logs', 'done', 205),
+  t('c8', 'docs-site', 'Fix heading order on the changelog page', 'done', 260), t('c9', 'billing-api', 'Bump the PDF renderer and compare output', 'done', 310),
+];
+const STATES = {
+  needs: { items: [...NEEDS, ...RUNNING.slice(0, 2), ...DONE.slice(0, 2)] },
+  running: { items: [...RUNNING, ...DONE.slice(0, 2)] },
+  empty: { items: [] },
+  error: { error: 'Specified native messaging host not found.' },
+  long: { items: LONG },
+};
+const RECENT = [ // empty state only: last thread per project
+  { project: 'storefront', title: 'Add product search with typo tolerance', m: 95 },
+  { project: 'docs-site', title: 'Add dark mode to code samples', m: 240 },
+  { project: 'billing-api', title: 'Paginate the invoices endpoint', m: 1500 },
+];
+// last value seen in the latest Codex session, so it has an age of its own
+const CODEX = { seen: min(187), fiveHour: { used: 21, resets: new Date(NOW + 41 * 60000) }, weekly: { used: 3, resets: new Date(NOW + 4 * 86400000) } };
+const ENV = 'local';
+
+// ---- helpers ----
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function ago(iso) {
+  const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  return m < 1 ? 'now' : m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h` : `${Math.floor(m / 1440)} d`;
+}
+function when(item) {
+  const a = ago(item.since);
+  if (item.reason === 'failed') return a === 'now' ? 'failed now' : `failed ${a} ago`;
+  if (item.group === 'needs') return `waiting ${a}`;
+  if (item.group === 'running') return `for ${a}`;
+  return a === 'now' ? 'now' : `${a} ago`;
+}
+function cells(n, on) {
+  const c = el('span', 'cells'); c.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < n; i++) c.append(el('i', i < on ? 'on' : ''));
+  return c;
+}
+const pct = (item) => Math.round(100 * item.usedTokens / item.maxTokens);
+const kilo = (n) => n >= 1e6 ? `${n / 1e6}M` : `${Math.round(n / 1000)}k`;
+const hhmm = (d) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+const plural = (n, one, many) => `${n === 1 ? one : many}`;
+
+let state = 'needs', scanTimer = null, showAllDone = false;
+
+function row(item) {
+  const a = el('a', 'row');
+  a.href = `t3code://threads/${encodeURIComponent(ENV)}/${encodeURIComponent(item.id)}`;
+  const title = el('span', 'title');
+  if (item.project) title.append(el('span', 'project', `${item.project} · `));
+  title.append(item.title);
+  a.append(el('span', `dot ${item.reason === 'failed' ? 'failed' : item.group}`), title);
+  if (item.usedTokens) {
+    const p = pct(item), ctx = el('span', `ctx${p >= 85 ? ' high' : ''}`);
+    ctx.title = `Context: ${kilo(item.usedTokens)} of ${kilo(item.maxTokens)} tokens`;
+    ctx.append(cells(8, Math.max(1, Math.round(p / 12.5))), el('span', 'mono', `${p}%`));
+    const sr = el('span', null, ' context used'); sr.style.cssText = 'position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden';
+    ctx.append(sr);
+    a.append(ctx);
+  } else a.append(el('span'));
+  a.append(el('span', `when mono${item.reason === 'failed' ? ' failed' : ''}`, when(item)));
+  const li = el('li'); li.append(a); return li;
+}
+
+function group(label, list, cls) {
+  const s = el('section', cls), h = el('h2'), ul = el('ul');
+  h.append(el('span', null, label), el('span', 'mono', String(list.length)));
+  const cap = cls === 'done-group' && !showAllDone && list.length > 5 ? 5 : list.length;
+  list.slice(0, cap).forEach((i) => ul.append(row(i)));
+  s.append(h, ul);
+  if (cap < list.length) {
+    const b = el('button', 'more', `Show ${list.length - cap} more`);
+    b.onclick = () => { showAllDone = true; render(); };
+    s.append(b);
+  }
+  return s;
+}
+
+function limits() {
+  const box = $('limits'); box.replaceChildren();
+  const head = el('div', 'limits-head');
+  head.append(el('span', null, 'Codex limits'), el('span', null, `last seen ${ago(CODEX.seen)} ago`));
+  const line = (label, v, resets) => {
+    const r = el('div', 'limit');
+    r.append(el('span', null, label), cells(20, Math.max(1, Math.round(v / 5))), el('span', 'mono', `${v}%`), el('span', 'mono', `resets ${resets}`));
+    return r;
+  };
+  box.append(head,
+    line('5-hour window', CODEX.fiveHour.used, hhmm(CODEX.fiveHour.resets)),
+    line('This week', CODEX.weekly.used, CODEX.weekly.resets.toLocaleDateString('en-GB', { weekday: 'short' })));
+}
+
+function render() {
+  const data = STATES[state], items = data.items || [];
+  const by = (g) => items.filter((i) => i.group === g);
+  const needs = by('needs'), running = by('running'), done = by('done');
+  const mode = data.error ? 'error' : needs.length ? 'needs' : running.length ? 'running' : 'empty';
+  document.body.dataset.state = mode;
+  document.title = needs.length ? `(${needs.length}) New tab` : 'New tab';
+
+  const now = new Date();
+  const date = now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  $('clock').textContent = mode === 'empty' ? date : `${date}, ${hhmm(now)}`;
+
+  const numeral = $('numeral'), extra = $('lampExtra'), content = $('content');
+  extra.replaceChildren(); content.replaceChildren(); content.className = 'content';
+  clearInterval(scanTimer);
+  $('limits').hidden = mode === 'error';
+  numeral.hidden = mode === 'error';
+
+  if (mode === 'needs') {
+    numeral.textContent = needs.length;
+    $('headline').textContent = `${plural(needs.length, 'thread needs', 'threads need')} you`;
+    const failed = needs.filter((i) => i.reason === 'failed').length, waiting = needs.length - failed;
+    const parts = [];
+    if (waiting) parts.push(`${waiting} waiting for an answer, the oldest for ${ago(needs[0].since)}.`);
+    if (failed) parts.push(`${failed} ${plural(failed, 'run', 'runs')} failed.`);
+    if (running.length) parts.push(`${running.length} more ${plural(running.length, 'is', 'are')} running.`);
+    $('sub').textContent = parts.join(' ');
+    const cta = el('a', 'cta', 'Open the oldest');
+    cta.href = `t3code://threads/${ENV}/${needs[0].id}`;
+    extra.append(cta);
+  } else if (mode === 'running') {
+    numeral.textContent = running.length;
+    $('headline').textContent = `${plural(running.length, 'agent is', 'agents are')} running`;
+    $('sub').textContent = 'Nothing needs you right now.';
+    const scan = el('div', 'scan'); scan.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < 24; i++) scan.append(el('i'));
+    extra.append(scan);
+    let pos = 0; scan.children[0].className = 'on';
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      scanTimer = setInterval(() => { scan.children[pos].className = ''; pos = (pos + 1) % 24; scan.children[pos].className = 'on'; }, 400);
+    }
+  } else if (mode === 'empty') {
+    numeral.textContent = hhmm(now);
+    $('headline').textContent = 'Nothing is running';
+    $('sub').textContent = 'And nothing is waiting on you.';
+  } else {
+    $('headline').textContent = 'Can\u2019t read T3 Code right now';
+    $('sub').textContent = 'Your threads are fine. This page just can\u2019t see them.';
+  }
+  if (mode !== 'error') limits();
+
+  if (mode === 'error') {
+    content.classList.add('plain');
+    const cmd = el('div', 'cmd'), copy = el('button', null, 'Copy');
+    copy.onclick = () => { navigator.clipboard?.writeText('npm run install-host'); copy.textContent = 'Copied'; };
+    cmd.append(el('code', null, 'npm run install-host'), copy);
+    content.append(
+      el('p', null, 'The helper that reads T3 Code\u2019s local data isn\u2019t answering. Run this in the Agent tab folder, then reload this tab.'),
+      cmd,
+      el('p', 'quiet', 'If the helper is already installed, open T3 Code once so its data exists.'),
+      el('p', 'detail mono', data.error));
+  } else if (mode === 'empty') {
+    content.classList.add('plain');
+    const cta = el('a', 'cta', 'Start a new thread'); cta.href = 't3code://new'; cta.style.marginTop = '0'; cta.style.justifySelf = 'start';
+    const s = el('section'), h = el('h2'), ul = el('ul');
+    h.append(el('span', null, 'Pick up a recent project'));
+    for (const r of RECENT) {
+      const a = el('a', 'row'); a.href = 't3code://new';
+      const title = el('span', 'title'); title.append(r.project, el('span', 'project', ` · ${r.title}`));
+      a.append(el('span', 'dot'), title, el('span'), el('span', 'when mono', `${ago(min(r.m))} ago`));
+      a.firstChild.style.background = 'var(--line)';
+      const li = el('li'); li.append(a); ul.append(li);
+    }
+    s.append(h, ul);
+    content.append(el('p', null, 'All 6 threads from today are finished and read.'), cta, s);
+    s.style.margin = '0 calc(-1 * var(--s3))';
+  } else {
+    if (needs.length) content.append(group('Needs you', needs, 'needs-group'));
+    if (running.length) content.append(group('Running', running, 'running-group'));
+    if (done.length) content.append(group('Finished, not opened yet', done, 'done-group'));
+  }
+
+  // favicon follows the lamp
+  const cs = getComputedStyle(document.documentElement);
+  const fill = cs.getPropertyValue(mode === 'needs' ? '--signal' : mode === 'running' ? '--running' : mode === 'error' ? '--failed' : '--muted').trim();
+  $('favicon').href = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" fill="${fill}"/></svg>`);
+
+  document.querySelectorAll('.switcher [data-state]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.state === state));
+  document.querySelectorAll('.switcher [data-theme]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.theme === document.documentElement.dataset.theme));
+}
+
+// ?state=empty&theme=dark lets a screenshot tool pick a state
+const q = new URLSearchParams(location.search);
+if (STATES[q.get('state')]) state = q.get('state');
+document.documentElement.dataset.theme = q.get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.querySelector('.switcher').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.state) { state = b.dataset.state; showAllDone = false; }
+  if (b.dataset.theme) document.documentElement.dataset.theme = b.dataset.theme;
+  render();
+});
+render();
+</script>
+</body>
+</html>

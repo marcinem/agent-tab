@@ -1,0 +1,303 @@
+/* The board. Visual spec: design/mockup-v3.html. Rationale: design/direction.md (v3). */
+@font-face { font-family: "Archivo"; src: url("fonts/Archivo-Variable.ttf") format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; font-display: block; }
+@font-face { font-family: "Martian Mono"; src: url("fonts/MartianMono-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+
+:root {
+  color-scheme: light dark;
+  /* spacing scale: 4 8 12 16 24 32 48 64 96 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s12: 48px; --s16: 64px; --s24: 96px;
+  --font: "Archivo", system-ui, -apple-system, sans-serif;
+  --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --bg: oklch(0.97 0.012 85);
+  --fg: oklch(0.21 0.012 85);
+  --muted: oklch(0.46 0.012 85);
+  --shape-shadow: 0 28px 44px -20px oklch(0.40 0.10 50 / 0.35);
+
+  /* the six colours the shapes are cut from */
+  --yellow: oklch(0.91 0.15 95);
+  --orange: oklch(0.77 0.17 50);
+  --pink: oklch(0.81 0.13 5);
+  --green: oklch(0.85 0.15 150);
+  --sky: oklch(0.81 0.10 235);
+  --lilac: oklch(0.81 0.10 300);
+
+  /* the field, one set of three washes per state */
+  --needs-1: oklch(0.87 0.11 60);  --needs-2: oklch(0.89 0.09 15);  --needs-3: oklch(0.93 0.11 95);
+  --run-1: oklch(0.88 0.08 232);   --run-2: oklch(0.91 0.10 160);   --run-3: oklch(0.92 0.08 65);
+  --rest-1: oklch(0.92 0.05 300);  --rest-2: oklch(0.94 0.045 222); --rest-3: oklch(0.95 0.055 72);
+  --fog: oklch(0.925 0.006 85);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .7 -.29'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* notes */
+  --note-needs: oklch(0.92 0.13 95);
+  --note-failed: oklch(0.83 0.11 30);
+  --note-running: oklch(0.88 0.07 232);
+  --note-done: oklch(0.91 0.09 160);
+  --note-paper: oklch(0.985 0.005 85);
+  --note-grey: oklch(0.90 0.004 85);
+  --note-faded: oklch(0.97 0.015 85);
+  --note-open: oklch(0.94 0.035 300);
+  --note-ink: oklch(0.21 0.02 85);
+  --note-muted: oklch(0.36 0.03 85);
+  --note-cell: oklch(0.21 0.02 85 / 0.18);
+  --note-shadow: 0 1px 2px oklch(0.30 0.05 60 / 0.14), 0 14px 22px -12px oklch(0.30 0.05 60 / 0.38);
+  --note-flat: 0 1px 2px oklch(0.30 0.05 60 / 0.14);
+  --note-lift: 0 30px 40px -16px oklch(0.30 0.05 60 / 0.42);
+  --tape: oklch(0.99 0.02 95 / 0.62);
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .3 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: oklch(0.165 0.008 85);
+    --fg: oklch(0.94 0.008 85);
+    --muted: oklch(0.70 0.01 85);
+    --shape-shadow: 0 28px 44px -20px oklch(0 0 0 / 0.6);
+    --yellow: oklch(0.84 0.14 95);
+    --orange: oklch(0.71 0.16 50);
+    --pink: oklch(0.70 0.13 5);
+    --green: oklch(0.75 0.13 150);
+    --sky: oklch(0.70 0.10 235);
+    --lilac: oklch(0.70 0.10 300);
+    --needs-1: oklch(0.31 0.08 50);  --needs-2: oklch(0.27 0.07 15);  --needs-3: oklch(0.29 0.06 90);
+    --run-1: oklch(0.28 0.07 240);   --run-2: oklch(0.27 0.06 165);   --run-3: oklch(0.25 0.04 60);
+    --rest-1: oklch(0.25 0.045 300); --rest-2: oklch(0.24 0.04 230);  --rest-3: oklch(0.23 0.03 70);
+    --fog: oklch(0.21 0.004 85);
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 -.27'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --note-needs: oklch(0.85 0.13 95);
+    --note-failed: oklch(0.75 0.12 30);
+    --note-running: oklch(0.79 0.08 232);
+    --note-done: oklch(0.82 0.10 160);
+    --note-paper: oklch(0.90 0.01 85);
+    --note-grey: oklch(0.72 0.005 85);
+    --note-faded: oklch(0.84 0.02 85);
+    --note-open: oklch(0.84 0.045 300);
+    --note-muted: oklch(0.31 0.03 85);
+    --note-shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 14px 22px -12px oklch(0 0 0 / 0.7);
+    --note-flat: 0 1px 2px oklch(0 0 0 / 0.4);
+    --note-lift: 0 30px 40px -16px oklch(0 0 0 / 0.75);
+    --tape: oklch(0.97 0.02 95 / 0.4);
+  }
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 15px/1.4 var(--font); -webkit-font-smoothing: antialiased; }
+h1, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+.mono { font-family: var(--mono); font-size: 11px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---- the field: painted once, moved only by transform and opacity ---- */
+.field { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+.wash { position: absolute; inset: 0; background: var(--bg); isolation: isolate; } /* keeps the layer order inside the wash */
+/* One layer per state. The new layer fades in on top; the old one stays opaque underneath until it's covered,
+   then hides, so at rest only one layer of colour fields is painted and moving. */
+.wash i { position: absolute; inset: 0; overflow: hidden; background: var(--bg); opacity: 0; visibility: hidden; transition: opacity 0s 280ms, visibility 0s 280ms; }
+[data-state="empty"] .w-rest, [data-state="connecting"] .w-rest, [data-state="needs"] .w-needs,
+[data-state="running"] .w-run, [data-state="error"] .w-fog { opacity: 1; visibility: visible; z-index: 1; transition: opacity 280ms ease; }
+.wash .w-rest { --w1: var(--rest-1); --w2: var(--rest-2); --w3: var(--rest-3); --k: 1.3; }  /* calmest */
+.wash .w-needs { --w1: var(--needs-1); --w2: var(--needs-2); --w3: var(--needs-3); --k: 1.1; }
+.wash .w-run { --w1: var(--run-1); --w2: var(--run-2); --w3: var(--run-3); --k: 0.82; }  /* liveliest */
+.wash .w-fog { background: radial-gradient(60% 60% at 30% 30%, var(--fog), transparent 72%), var(--bg); }
+/* Colour fields: oversized ellipses whose gradient fades to nothing at their edge, so no blur is needed.
+   Each drifts, turns and swells on its own loop; the loops never line up. */
+.wash b {
+  position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); rotate: var(--r0);
+  background: radial-gradient(closest-side, var(--c), transparent); will-change: transform;
+  animation: flow calc(var(--t) * var(--k, 1)) ease-in-out var(--d) infinite alternate; animation-play-state: paused;
+}
+[data-state="empty"] .w-rest b, [data-state="connecting"] .w-rest b,
+[data-state="needs"] .w-needs b, [data-state="running"] .w-run b { animation-play-state: running; }
+.wash b:nth-child(1) { --c: var(--w1); --x: -30vmax; --y: -24vmax; --w: 110vmax; --h: 62vmax; --r0: 18deg;  --t: 31s; --d: -6s;  --fx: 22vw;  --fy: 14vh;  --fr: 26deg;  --fs: 1.12; }
+.wash b:nth-child(2) { --c: var(--w2); --x: 0vmax;   --y: 30vmax;  --w: 120vmax; --h: 48vmax; --r0: -14deg; --t: 37s; --d: -19s; --fx: -18vw; --fy: -12vh; --fr: -20deg; --fs: 1.18; }
+.wash b:nth-child(3) { --c: var(--w3); --x: 40vmax;  --y: -28vmax; --w: 100vmax; --h: 56vmax; --r0: -30deg; --t: 43s; --d: -11s; --fx: -14vw; --fy: 18vh;  --fr: 32deg;  --fs: 0.9; }
+.wash b:nth-child(4) { --c: var(--w1); --x: 50vmax;  --y: 34vmax;  --w: 90vmax;  --h: 50vmax; --r0: 24deg;  --t: 27s; --d: -2s;  --fx: -20vw; --fy: -10vh; --fr: -18deg; --fs: 1.14; }
+@keyframes flow { to { transform: translate(var(--fx), var(--fy)) rotate(var(--fr)) scale(var(--fs)); } }
+
+.grain { position: absolute; inset: 0; background-image: var(--grain); opacity: 0.4; }
+.plus {
+  position: absolute; left: var(--s8); top: var(--s8); width: 76px; height: 34px; background: var(--fg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M5 0v10M0 5h10' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E") 0 0 / 22px 22px;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M5 0v10M0 5h10' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E") 0 0 / 22px 22px;
+}
+
+/* Soft shapes floating across the free part of the board, behind the notes. They keep out of the top band
+   where the headline and the strip sit. Drift and breath use separate properties, so switching between
+   them pauses one in place instead of snapping it back. */
+.stage { position: absolute; inset: 0; transition: opacity 280ms ease; }
+.flee { position: absolute; inset: 0; will-change: translate; } /* moved by newtab.js when the pointer comes near; its own layer, so moving it never repaints */
+.shape {
+  position: absolute; box-shadow: var(--shape-shadow); will-change: transform; rotate: var(--r0, 0deg);
+  animation: drift var(--t) ease-in-out var(--d, 0s) infinite alternate, breathe 9s ease-in-out var(--d, 0s) infinite alternate;
+  animation-play-state: running, paused;
+}
+.pebble { right: 5vw; bottom: 8vh; width: 30vmin; aspect-ratio: 1.08; border-radius: 44% 56% 61% 39% / 47% 43% 57% 53%; background: var(--grain), linear-gradient(150deg, var(--sky), var(--lilac) 55%, var(--pink)); --t: 41s; --dx: -9vw; --dy: -7vh; --dr: 14deg; }
+.sun { right: 27vw; bottom: 5vh; width: 18vmin; aspect-ratio: 1; border-radius: 50%; background: var(--grain), radial-gradient(circle at 32% 30%, var(--yellow), var(--orange) 62%, var(--pink)); --t: 37s; --d: -13s; --dx: -16vw; --dy: -9vh; --dr: 0deg; }
+.pill { right: 13vw; top: 40vh; width: 17vmin; aspect-ratio: 2.3; border-radius: 999px; --r0: -18deg; background: var(--grain), linear-gradient(90deg, var(--yellow), var(--green)); --t: 33s; --d: -21s; --dx: -11vw; --dy: 9vh; --dr: 12deg; }
+.arch { left: 56vw; top: 14vh; width: 12vmin; aspect-ratio: 1.3; border-radius: 999px 999px 0 0; background: var(--grain), linear-gradient(180deg, var(--lilac), var(--sky)); --t: 45s; --d: -8s; --dx: 7vw; --dy: 5vh; --dr: -10deg; }
+.dot { left: 42vw; bottom: 24vh; width: 6vmin; aspect-ratio: 1; border-radius: 50%; background: var(--grain), radial-gradient(circle at 35% 30%, var(--sky), var(--lilac)); --t: 29s; --d: -17s; --dx: 12vw; --dy: -14vh; --dr: 0deg; }
+.dot.small { left: 74vw; top: 64vh; bottom: auto; width: 3.5vmin; background: var(--grain), radial-gradient(circle at 35% 30%, var(--yellow), var(--orange)); --t: 35s; --d: -4s; --dx: -8vw; --dy: 10vh; }
+[data-state="empty"] .shape { animation-play-state: running, running; }
+[data-state="error"] .shape { animation-play-state: paused, paused; }
+[data-state="error"] .stage { filter: saturate(0.12); opacity: 0.55; }
+@media (max-width: 1439px) { .arch { display: none; } } /* the gap between headline and strip is too small for it */
+
+@keyframes drift { to { translate: var(--dx) var(--dy); rotate: calc(var(--r0, 0deg) + var(--dr)); } }
+@keyframes breathe { to { scale: 1.045; } }
+@keyframes sway { to { transform: translateY(-3px) rotate(var(--sw, 1deg)); } }
+@keyframes pick { to { transform: translateY(-7px) rotate(1.4deg); } }
+/* working: a short line draws in from the left, then wipes out to the right; its right edge holds still meanwhile */
+@keyframes work {
+  0% { transform: translateX(0) scaleX(0); }
+  55% { transform: translateX(0) scaleX(1); }
+  100% { transform: translateX(100%) scaleX(0); }
+}
+
+/* a hidden tab animates nothing; nothing moves until the first real board is on screen */
+.paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; }
+.instant *, .instant *::before, .instant *::after { transition: none !important; animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---- board layout ---- */
+.board { position: relative; z-index: 1; min-height: 100dvh; padding: var(--s24) var(--s12); overflow-x: clip; }
+.top { margin-bottom: var(--s12); }
+h1 { position: relative; font-size: clamp(30px, 3.4vw, 48px); line-height: 1.06; font-weight: 500; letter-spacing: -0.025em; text-wrap: balance; max-width: 12em; }
+/* the running headline carries the same working line, under its first words */
+[data-state="running"] h1::after {
+  content: ""; position: absolute; left: 0; bottom: -14px; width: 64px; height: 3px; border-radius: 2px;
+  background: var(--fg); opacity: 0.6; transform: scaleX(0); transform-origin: left; animation: work 2.6s ease-in-out infinite;
+}
+.roll { display: inline-grid; overflow: clip; overflow-clip-margin: 0.1em; vertical-align: bottom; }
+.roll > span { grid-area: 1 / 1; }
+.notes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s8) var(--s6); max-width: min(1180px, 100% - 380px); }
+
+/* ---- a note: one thread, one piece of paper ---- */
+.note {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s4);
+  width: 208px; min-height: 196px; padding: var(--s4); margin-top: var(--mt, 0px);
+  background: var(--paper-grain), var(--note-done); color: var(--note-ink); text-decoration: none;
+  border-radius: 3px 3px 10px 3px; box-shadow: var(--note-shadow);
+  rotate: var(--r, 0deg); translate: 0 0; scale: 1;
+  transition: translate 180ms var(--ease), scale 180ms var(--ease), rotate 180ms var(--ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.note::after { /* the deeper shadow of a lifted note fades in, so the shadow itself never animates */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--note-lift); opacity: 0; z-index: -1; transition: opacity 180ms var(--ease); pointer-events: none;
+}
+/* lift toward the hand: up, a little larger, most of the tilt gone */
+@media (hover: hover) and (pointer: fine) {
+  a.note:hover, button.note:hover { translate: 0 -6px; scale: 1.03; rotate: calc(var(--r, 0deg) * 0.25); z-index: 2; }
+  a.note:hover::after, button.note:hover::after { opacity: 1; }
+}
+a.note:focus-visible, button.note:focus-visible { translate: 0 -6px; scale: 1.03; rotate: calc(var(--r, 0deg) * 0.25); z-index: 2; }
+a.note:focus-visible::after, button.note:focus-visible::after { opacity: 1; }
+a.note:active, button.note:active { translate: 0 -2px; scale: 0.985; transition-duration: 90ms; }
+.note:focus-visible, h1:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+li:nth-child(6n+1) > .note { --r: -1.8deg; --mt: 6px; --sw: 1deg; --at: 6.4s; --ad: -1s; }
+li:nth-child(6n+2) > .note { --r: 1.4deg; --mt: 0px; --sw: -0.9deg; --at: 7.7s; --ad: -4s; }
+li:nth-child(6n+3) > .note { --r: -0.8deg; --mt: 14px; --sw: 0.8deg; --at: 5.6s; --ad: -2.5s; }
+li:nth-child(6n+4) > .note { --r: 2deg; --mt: 4px; --sw: -1.1deg; --at: 8.3s; --ad: -6s; }
+li:nth-child(6n+5) > .note { --r: -1.3deg; --mt: 10px; --sw: 0.9deg; --at: 6.9s; --ad: -3.3s; }
+li:nth-child(6n) > .note { --r: 0.9deg; --mt: 2px; --sw: -0.8deg; --at: 7.2s; --ad: -5.1s; }
+
+.note.needs { background-color: var(--note-needs); width: 248px; min-height: 232px; padding: var(--s6) var(--s4) var(--s4); }
+.note.failed { background-color: var(--note-failed); }
+.note.running { background-color: var(--note-running); animation: sway var(--at, 7s) ease-in-out var(--ad, 0s) infinite alternate; }
+/* working: a thin line drawing along the bottom of every running note, each on its own beat */
+.note.running::before, .note .work-end {
+  content: ""; position: absolute; left: var(--s4); right: var(--s4); bottom: var(--s2); height: 2px; border-radius: 1px;
+  background: var(--note-ink); opacity: 0.5; transform-origin: left; pointer-events: none;
+}
+.note.running::before { transform: scaleX(0); animation: work 2.6s ease-in-out var(--ad, 0s) infinite; }
+.note.paper { background-color: var(--note-paper); }
+.note.grey { background-color: var(--note-grey); }
+.note.faded { background-color: var(--note-faded); box-shadow: var(--note-flat); }
+/* open: T3 hasn't settled it yet. Quiet lilac paper, the board's resting colour, nothing moving */
+.note.open { background-color: var(--note-open); }
+li:first-child > .note.needs { animation: pick 2.8s ease-in-out infinite alternate; }
+/* a note that is leaving: lifted off the list so its neighbours close the gap while it fades */
+.note.ghost { position: absolute; margin: 0; pointer-events: none; animation: none; z-index: 0; }
+/* the old colour of a note that changed group, faded out over the new one */
+.note .was { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background-image: var(--paper-grain); pointer-events: none; }
+
+.note .project { font-size: 12.5px; color: var(--note-muted); overflow-wrap: anywhere; }
+.note .title { margin-top: var(--s1); font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.note.needs .title { font-size: 19px; font-weight: 500; letter-spacing: -0.01em; }
+.note .foot { display: grid; gap: var(--s2); color: var(--note-muted); }
+.note .state { color: var(--note-ink); }
+.ctx { display: flex; align-items: center; gap: var(--s2); }
+.cells { display: flex; gap: 2px; flex: 1; max-width: 72px; }
+.cells i { flex: 1; height: 8px; border-radius: 2px; background: var(--note-cell); }
+.cells i.on { background: var(--note-ink); }
+
+/* the pile: finished notes stacked, opened on demand */
+.pile { isolation: isolate; }
+.pile > div { min-width: 0; } /* lets the peek lines end in an ellipsis instead of widening the pile */
+.pile .under { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--paper-grain), var(--note-done); box-shadow: var(--note-shadow); }
+.pile .under:nth-child(1) { rotate: 5deg; translate: 6px 4px; }
+.pile .under:nth-child(2) { rotate: -4deg; translate: -5px 6px; }
+.pile .count { font-size: 19px; font-weight: 500; }
+.pile .peek { margin-top: var(--s2); font-size: 13px; color: var(--note-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.link { text-decoration: underline; text-underline-offset: 3px; }
+
+/* the blank note that starts something */
+.note.blank { border: 1.5px dashed var(--note-muted); box-shadow: none; background: var(--paper-grain), var(--note-paper); width: 248px; min-height: 232px; }
+.note.blank .title { font-size: 19px; font-weight: 500; -webkit-line-clamp: 4; }
+.note.blank .project { margin-top: var(--s2); }
+.note.blank svg { width: 28px; height: 28px; }
+
+/* Codex limits: a paper strip taped to the corner. It also carries the date. */
+.strip { position: absolute; right: var(--s12); top: var(--s24); width: 320px; padding: var(--s4); background: var(--paper-grain), var(--note-paper); color: var(--note-ink); border-radius: 3px; box-shadow: var(--note-shadow); rotate: 1.2deg; font-size: 13px; display: grid; gap: var(--s2); }
+.strip::before { content: ""; position: absolute; top: -10px; left: 50%; width: 72px; height: 22px; margin-left: -36px; background: var(--tape); rotate: -3deg; }
+.strip[hidden] { display: none; }
+.strip-head { display: flex; justify-content: space-between; gap: var(--s3); color: var(--note-muted); }
+.strip-head span:first-child { color: var(--note-ink); font-weight: 500; }
+.limit { display: grid; white-space: nowrap; grid-template-columns: 7.5em minmax(0, 1fr) 2.6em; align-items: center; gap: var(--s2); }
+.limit .cells { max-width: none; }
+.limit .mono { text-align: right; }
+.strip .small { color: var(--note-muted); display: flex; justify-content: space-between; gap: var(--s3); }
+
+/* error: one grey note */
+.note.wide { width: min(460px, 100%); min-height: 0; gap: var(--s4); rotate: -0.8deg; }
+.note.wide p { font-size: 16px; line-height: 1.4; }
+.cmd { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s2) var(--s2) var(--s2) var(--s3); border: 1px solid var(--note-muted); border-radius: 8px; }
+.cmd code { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+.cmd button { flex: none; padding: var(--s1) var(--s2); border-radius: 4px; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.cmd button:focus-visible { outline: 2px solid var(--note-ink); outline-offset: 2px; }
+.note.wide .detail { color: var(--note-muted); overflow-wrap: anywhere; line-height: 1.6; }
+
+/* mid widths: the strip sits beside the headline, so the notes get the full width below both */
+@media (min-width: 861px) and (max-width: 1180px) {
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s8); }
+  .strip { position: relative; right: auto; top: auto; flex: none; }
+  .notes { max-width: none; }
+}
+@media (max-width: 860px) {
+  .board { padding: var(--s16) var(--s4) 160px; display: flex; flex-direction: column; }
+  .top { display: contents; }
+  h1 { margin-bottom: var(--s8); }
+  .notes { max-width: none; }
+  .plus { left: var(--s4); top: var(--s4); }
+  .strip { position: relative; right: auto; top: auto; order: 3; margin-top: var(--s12); width: 100%; max-width: 360px; rotate: 0.6deg; }
+  .stage { opacity: 0.7; }
+  .dot { display: none; }
+  .pebble { right: -6vw; bottom: 4vh; width: 38vmin; --dx: -6vw; --dy: -4vh; }
+  .sun { right: 34vw; bottom: 2vh; width: 22vmin; --dx: -8vw; --dy: -5vh; }
+  .pill { right: 4vw; top: auto; bottom: 30vh; width: 22vmin; --dx: -6vw; --dy: 4vh; }
+}
+@media (max-width: 560px) {
+  /* two narrow columns; notes that need you take the full width */
+  .notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s3); }
+  .note, .note.needs, .note.blank { width: 100%; min-width: 0; min-height: 168px; padding: var(--s3); --mt: 0px; }
+  li:has(> .note.needs), li:has(> .note.blank), li:has(> .note.wide) { grid-column: 1 / -1; }
+  .note.needs, .note.blank { min-height: 132px; padding: var(--s4); }
+  li:nth-child(n) > .note { --r: calc(var(--rs, 1) * 0.9deg); }
+  li:nth-child(odd) > .note { --rs: -1; }
+  .note.running { padding-bottom: var(--s4); } /* room under the time for the working line */
+  .note.running::before, .note .work-end { bottom: var(--s1); }
+  .note .title { font-size: 15px; }
+  .note.needs .title, .note.blank .title { font-size: 18px; }
+}

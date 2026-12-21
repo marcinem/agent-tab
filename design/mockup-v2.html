@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New tab</title>
+<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "Archivo"; src: url("fonts/Archivo-Variable.ttf") format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Martian Mono"; src: url("fonts/MartianMono-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  /* spacing scale: 4 8 12 16 24 32 48 64 96 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s12: 48px; --s16: 64px; --s24: 96px;
+  --r-row: 12px;      /* rows and buttons */
+  --r-sheet: 24px;    /* sheet: 12px row radius + 12px sheet padding */
+  --font: "Archivo", system-ui, -apple-system, sans-serif;
+  --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* reading surface */
+  --bg: oklch(0.97 0.012 85);
+  --surface: oklch(0.995 0.003 85);
+  --fg: oklch(0.21 0.012 85);
+  --muted: oklch(0.46 0.012 85);
+  --line: oklch(0.90 0.008 85);
+  --hover: oklch(0.96 0.008 85);
+  --hair: oklch(0.21 0.012 85 / 0.16);
+  --ring: oklch(0.50 0.13 245);
+  --needs: oklch(0.62 0.15 55);
+  --running: oklch(0.50 0.13 245);
+  --done: oklch(0.50 0.11 150);
+  --failed: oklch(0.52 0.19 27);
+  --shadow: 0 24px 64px -24px oklch(0.35 0.06 60 / 0.28), 0 2px 6px oklch(0.35 0.06 60 / 0.06);
+  --shape-shadow: 0 28px 44px -20px oklch(0.40 0.10 50 / 0.35);
+
+  /* the six colours the shapes are cut from */
+  --yellow: oklch(0.91 0.15 95);
+  --orange: oklch(0.77 0.17 50);
+  --pink: oklch(0.81 0.13 5);
+  --green: oklch(0.85 0.15 150);
+  --sky: oklch(0.81 0.10 235);
+  --lilac: oklch(0.81 0.10 300);
+  --on-shape: oklch(0.21 0.03 60);
+
+  /* the field, one set of three washes per state */
+  --needs-1: oklch(0.87 0.11 60);  --needs-2: oklch(0.89 0.09 15);  --needs-3: oklch(0.93 0.11 95);
+  --run-1: oklch(0.88 0.08 232);   --run-2: oklch(0.91 0.10 160);   --run-3: oklch(0.92 0.08 65);
+  --rest-1: oklch(0.92 0.05 300);  --rest-2: oklch(0.94 0.045 222); --rest-3: oklch(0.95 0.055 72);
+  --fog: oklch(0.925 0.006 85);
+
+  /* static grain: dark specks with noisy alpha. Rasterised once per layer. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .7 -.29'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: oklch(0.165 0.008 85);
+  --surface: oklch(0.205 0.008 85);
+  --fg: oklch(0.94 0.008 85);
+  --muted: oklch(0.70 0.01 85);
+  --line: oklch(0.29 0.008 85);
+  --hover: oklch(0.24 0.008 85);
+  --hair: oklch(0.94 0.008 85 / 0.2);
+  --ring: oklch(0.76 0.11 245);
+  --needs: oklch(0.80 0.15 70);
+  --running: oklch(0.76 0.11 245);
+  --done: oklch(0.78 0.12 150);
+  --failed: oklch(0.74 0.15 27);
+  --shadow: 0 24px 64px -24px oklch(0 0 0 / 0.7), 0 2px 6px oklch(0 0 0 / 0.3);
+  --shape-shadow: 0 28px 44px -20px oklch(0 0 0 / 0.6);
+  --yellow: oklch(0.84 0.14 95);
+  --orange: oklch(0.71 0.16 50);
+  --pink: oklch(0.70 0.13 5);
+  --green: oklch(0.75 0.13 150);
+  --sky: oklch(0.70 0.10 235);
+  --lilac: oklch(0.70 0.10 300);
+  --needs-1: oklch(0.31 0.08 50);  --needs-2: oklch(0.27 0.07 15);  --needs-3: oklch(0.29 0.06 90);
+  --run-1: oklch(0.28 0.07 240);   --run-2: oklch(0.27 0.06 165);   --run-3: oklch(0.25 0.04 60);
+  --rest-1: oklch(0.25 0.045 300); --rest-2: oklch(0.24 0.04 230);  --rest-3: oklch(0.23 0.03 70);
+  --fog: oklch(0.21 0.004 85);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 -.27'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 15px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.mono { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+/* ---- the field: one painted wash that only ever moves by transform, plus still grain and hairlines ---- */
+.field { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+.wash {
+  position: absolute; inset: -12%;
+  --w1: var(--rest-1); --w2: var(--rest-2); --w3: var(--rest-3);
+  background:
+    radial-gradient(48% 58% at 16% 22%, var(--w1), transparent 72%),
+    radial-gradient(46% 56% at 44% 86%, var(--w2), transparent 72%),
+    radial-gradient(42% 52% at 86% 12%, var(--w3), transparent 72%),
+    radial-gradient(40% 50% at 88% 88%, var(--w1), transparent 72%),
+    var(--bg);
+  animation: sway 34s ease-in-out infinite alternate; will-change: transform;
+}
+[data-state="needs"] .wash { --w1: var(--needs-1); --w2: var(--needs-2); --w3: var(--needs-3); }
+[data-state="running"] .wash { --w1: var(--run-1); --w2: var(--run-2); --w3: var(--run-3); }
+[data-state="error"] .wash { --w1: var(--fog); --w2: var(--fog); --w3: var(--fog); animation: none; }
+.grain { position: absolute; inset: 0; background-image: var(--grain); opacity: 0.4; }
+.hairs { /* loose grid of thin verticals, each starting at its own height */
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(var(--hair), var(--hair)) 7% 100% / 1px 42% no-repeat,
+    linear-gradient(var(--hair), var(--hair)) 17% 100% / 1px 27% no-repeat,
+    linear-gradient(var(--hair), var(--hair)) 27% 100% / 1px 42% no-repeat,
+    linear-gradient(var(--hair), var(--hair)) 37% 100% / 1px 27% no-repeat;
+}
+.plus { /* tiny grid of plus signs, drawn once as a mask so it takes the text colour token */
+  position: absolute; left: var(--s8); top: var(--s8); width: 76px; height: 34px; background: var(--fg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M5 0v10M0 5h10' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E") 0 0 / 22px 22px;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M5 0v10M0 5h10' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E") 0 0 / 22px 22px;
+}
+
+/* ---- layout ---- */
+.page { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: var(--s6); min-height: 100dvh; padding: var(--s6); }
+.side { position: sticky; top: var(--s6); height: calc(100dvh - var(--s12)); display: flex; flex-direction: column; padding: var(--s2); }
+
+/* ---- the shapes: gradient cut-outs with grain baked in. Only transform ever animates. ---- */
+.stage { position: relative; flex: 1; min-height: 0; container-type: size; }
+.shape {
+  position: absolute; box-shadow: var(--shape-shadow); will-change: transform;
+  animation: drift var(--t) ease-in-out infinite alternate; animation-delay: var(--d, 0s);
+}
+.pebble { left: 30%; top: 14%; width: min(46cqi, 62cqb); aspect-ratio: 1.08; border-radius: 44% 56% 61% 39% / 47% 43% 57% 53%;
+  background: var(--grain), linear-gradient(150deg, var(--sky), var(--lilac) 55%, var(--pink)); --t: 23s; --dx: -4cqi; --dy: 5cqb; --dr: 14deg; }
+.arch { left: 8%; top: 8%; width: min(24cqi, 30cqb); aspect-ratio: 0.72; border-radius: 999px 999px var(--s3) var(--s3);
+  background: var(--grain), linear-gradient(180deg, var(--green), var(--sky)); --t: 19s; --d: -6s; --dx: 3cqi; --dy: -4cqb; --dr: -7deg; }
+.pill { left: 62%; top: 70%; width: min(26cqi, 38cqb); aspect-ratio: 2.3; border-radius: 999px; rotate: -18deg;
+  background: var(--grain), linear-gradient(90deg, var(--yellow), var(--green)); --t: 17s; --d: -9s; --dx: -5cqi; --dy: -3cqb; --dr: 10deg; }
+.sun { left: 10%; top: 52%; width: min(30cqi, 42cqb); aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center; color: var(--on-shape); font-size: min(9cqi, 30px); font-weight: 500; font-variant-numeric: tabular-nums;
+  background: var(--grain), radial-gradient(circle at 32% 30%, var(--yellow), var(--orange) 62%, var(--pink));
+  --t: 21s; --d: -3s; --dx: 3cqi; --dy: -5cqb; --dr: 0deg;
+  translate: 0 0; transition: translate 280ms var(--ease);
+}
+/* needs you: the sun leaves the group and rises toward the list, then breathes there */
+[data-state="needs"] .sun { translate: 66cqi -30cqb; animation: pulse 3.4s ease-in-out infinite alternate; }
+[data-state="needs"] .shape:not(.sun) { --t: 36s; }
+/* nothing going on: no travel at all, only the slowest breath */
+[data-state="empty"] .shape { animation: breathe 9s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+[data-state="empty"] .stage { opacity: 0.82; }
+/* can't see T3: the colour drains and everything holds still */
+[data-state="error"] .stage { filter: saturate(0.12); opacity: 0.55; }
+[data-state="error"] .shape { animation: none; }
+
+@keyframes drift { to { transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--dr)); } }
+@keyframes breathe { to { transform: scale(1.045); } }
+@keyframes pulse { to { transform: scale(1.08); } }
+@keyframes sway { to { transform: translate3d(3%, -2%, 0) scale(1.06); } }
+@keyframes nudge { to { transform: translateX(10px); } }
+@keyframes glow { to { opacity: 0.35; } }
+/* ambient motion stops when nobody is looking, and for anyone who asked for less motion */
+.paused *, .paused *::before { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
+
+/* ---- headline: the only text that sits on the field, and it is large ---- */
+.say { padding: var(--s6) var(--s6) var(--s4); }
+h1 { font-size: clamp(30px, 3.4vw, 48px); line-height: 1.06; font-weight: 500; letter-spacing: -0.025em; text-wrap: balance; max-width: 11em; }
+.act { display: flex; align-items: center; gap: var(--s6); margin-top: var(--s6); min-height: 46px; }
+.act:empty { display: none; }
+.cta { display: inline-block; padding: var(--s3) var(--s6); border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 500; text-decoration: none; transition: scale 160ms var(--ease); }
+.cta:hover { scale: 1.03; }
+.cta:active { scale: 0.98; }
+.arrow { width: 72px; height: 24px; color: var(--fg); animation: nudge 1.7s ease-in-out infinite alternate; }
+
+/* ---- the sheet: a solid surface that floats on the field. All small text lives here. ---- */
+.sheet { background: var(--surface); border-radius: var(--r-sheet); box-shadow: var(--shadow); padding: var(--s3); min-width: 0; max-width: 760px; width: 100%; justify-self: center; }
+.sheet-top { display: flex; justify-content: space-between; gap: var(--s4); padding: var(--s3) var(--s3) 0; color: var(--muted); font-size: 13px; }
+.sheet-top span:first-child { color: var(--fg); font-weight: 500; }
+.summary { padding: var(--s6) var(--s3) var(--s8); font-size: 19px; line-height: 1.4; max-width: 30em; text-wrap: pretty; }
+section + section { margin-top: var(--s8); }
+h2 { display: flex; justify-content: space-between; gap: var(--s4); font-size: 13px; font-weight: 400; color: var(--muted); padding: 0 var(--s3) var(--s2); margin-bottom: var(--s1); border-bottom: 1px solid var(--line); }
+.row { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto auto; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); border-radius: var(--r-row); text-decoration: none; transition: background-color 120ms var(--ease); }
+a.row:hover { background: var(--hover); }
+a.row:focus-visible { outline-offset: -2px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; justify-self: center; background: var(--done); }
+.dot.needs { background: var(--needs); }
+.dot.failed { background: var(--failed); }
+.dot.running { background: var(--running); animation: glow 1.6s ease-in-out infinite alternate; }
+.dot.idle { background: var(--line); }
+.title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.project { color: var(--muted); }
+.when { color: var(--muted); min-width: 17ch; text-align: right; white-space: nowrap; }
+.when.failed { color: var(--failed); }
+.ctx { display: flex; align-items: center; gap: var(--s2); color: var(--muted); }
+.ctx .mono { min-width: 2.6em; text-align: right; }
+.cells { display: flex; gap: 2px; }
+.cells i { flex: 1; height: 8px; border-radius: 2px; background: var(--line); }
+.cells i.on { background: var(--fg); }
+.ctx .cells { width: 48px; }
+.ctx.high .cells i.on { background: var(--needs); }
+.needs-group .row { padding: var(--s3); font-size: 17px; }
+.needs-group .title { font-weight: 500; }
+.needs-group .project { font-weight: 400; }
+.more { margin: var(--s1) 0 0; padding: var(--s2) var(--s3); border-radius: var(--r-row); color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.more:hover { color: var(--fg); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.limits { display: grid; gap: var(--s2); font-size: 13px; margin-top: var(--s8); padding: var(--s4) var(--s3) var(--s3); border-top: 1px solid var(--line); }
+.limits-head { display: flex; justify-content: space-between; gap: var(--s4); color: var(--muted); }
+.limit { display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 3.2em auto; align-items: center; gap: var(--s3); }
+.limit .cells i { height: 10px; }
+.limit .mono:last-child { color: var(--muted); text-align: right; white-space: nowrap; min-width: 9em; }
+
+.note { padding: 0 var(--s3); color: var(--muted); max-width: 34em; }
+.cmd { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); margin: 0 var(--s3) var(--s4); padding: var(--s3) var(--s3) var(--s3) var(--s4); border: 1px solid var(--line); border-radius: var(--r-row); max-width: 34em; }
+.cmd code { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+.cmd button { flex: none; padding: var(--s1) var(--s2); border-radius: var(--s2); color: var(--muted); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.cmd button:hover { color: var(--fg); }
+.detail { padding: var(--s4) var(--s3) var(--s3); color: var(--muted); overflow-wrap: anywhere; line-height: 1.6; }
+
+/* mock-only state switcher */
+.switcher { position: fixed; right: var(--s4); bottom: var(--s4); z-index: 2; max-width: calc(100vw - var(--s8)); display: flex; flex-wrap: wrap; gap: var(--s1); padding: var(--s1); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); font-size: 13px; }
+.switcher button { padding: var(--s1) var(--s3); border-radius: var(--r-row); color: var(--muted); transition: background-color 120ms var(--ease); }
+.switcher button:hover { background: var(--hover); }
+.switcher button[aria-pressed="true"] { background: var(--hover); color: var(--fg); font-weight: 500; }
+.switcher .sep { width: 1px; background: var(--line); margin: var(--s1); }
+
+@media (max-width: 860px) {
+  .page { grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--s2); padding: var(--s3) var(--s3) 140px; }
+  .side { position: static; height: auto; padding: 0; }
+  .stage { flex: none; height: 210px; }
+  .say { padding: var(--s4) var(--s3) var(--s6); }
+  .hairs, .arrow { display: none; }
+  .plus { left: auto; right: var(--s4); top: var(--s4); }
+  [data-state="needs"] .sun { translate: 50cqi -10cqb; }
+  .summary { font-size: 17px; padding-bottom: var(--s6); }
+}
+@media (max-width: 560px) {
+  .ctx, .limit .mono:last-child { display: none; }
+  .limit { grid-template-columns: 7.5em minmax(0, 1fr) 3.2em; }
+  .when { min-width: 0; padding-top: 0.2em; }
+  .row { align-items: start; }
+  .row .dot { margin-top: 0.5em; }
+  .title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .needs-group .row { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="field" aria-hidden="true"><div class="wash"></div><div class="grain"></div><div class="hairs"></div><div class="plus"></div></div>
+
+<div class="page">
+  <header class="side">
+    <div class="stage" aria-hidden="true">
+      <div class="shape pebble"></div>
+      <div class="shape arch"></div>
+      <div class="shape pill"></div>
+      <div class="shape sun"><span id="count"></span></div>
+    </div>
+    <div class="say">
+      <h1 id="headline"></h1>
+      <div class="act" id="act"></div>
+    </div>
+  </header>
+  <main class="sheet" id="sheet"></main>
+</div>
+
+<nav class="switcher" aria-label="Mockup state (not part of the product)">
+  <button data-state="needs">Needs you</button>
+  <button data-state="running">Running only</button>
+  <button data-state="empty">Empty</button>
+  <button data-state="error">Error</button>
+  <button data-state="long">Long list</button>
+  <span class="sep"></span>
+  <button data-theme="light">Light</button>
+  <button data-theme="dark">Dark</button>
+</nav>
+
+<script>
+// ---- fake data, same shape as host/host.mjs classify(), plus the fields that are not wired yet ----
+const NOW = Date.now(), min = (m) => new Date(NOW - m * 60000).toISOString();
+const t = (id, project, title, group, m, used, reason) => ({ id, project, title, group, reason, since: min(m), usedTokens: used, maxTokens: 1000000 });
+const NEEDS = [
+  t('a1', 'storefront', 'Move checkout to the new tax API', 'needs', 42, 143349, 'waiting'),
+  t('a2', 'docs-site', 'Rewrite the install guide for Windows', 'needs', 17, 388200, 'waiting'),
+  t('a3', 'billing-api', 'Fix flaky invoice rounding test', 'needs', 6, 61800, 'failed'),
+];
+const RUNNING = [
+  t('b1', 'agent-tab', 'Design the empty state', 'running', 3, 212400),
+  t('b2', 'storefront', 'Add product search with typo tolerance', 'running', 11, 874000),
+  t('b3', null, 'Compare three queue libraries', 'running', 24, 95300),
+  t('b4', 'mobile-app', 'Upgrade to the new navigation API', 'running', 51, 506700),
+];
+const DONE = [
+  t('c1', 'docs-site', 'Add dark mode to code samples', 'done', 9),
+  t('c2', 'billing-api', 'Paginate the invoices endpoint', 'done', 34),
+  t('c3', 'mobile-app', 'Remove the unused analytics wrapper', 'done', 68),
+];
+const LONG = [
+  ...NEEDS, t('a4', 'mobile-app', 'Choose between two offline sync strategies', 'needs', 4, 702100, 'waiting'),
+  ...RUNNING, t('b5', 'docs-site', 'Check every link in the API reference', 'running', 58, 301000), t('b6', 'billing-api', 'Backfill currency codes on old invoices', 'running', 73, 918500),
+  ...DONE,
+  t('c4', 'storefront', 'Lazy-load images below the fold', 'done', 95), t('c5', 'agent-tab', 'Write tests for classify', 'done', 122),
+  t('c6', 'storefront', 'Rename cart events to match the tracking plan', 'done', 170), t('c7', null, 'Summarise last week\u2019s error logs', 'done', 205),
+  t('c8', 'docs-site', 'Fix heading order on the changelog page', 'done', 260), t('c9', 'billing-api', 'Bump the PDF renderer and compare output', 'done', 310),
+];
+const STATES = {
+  needs: { items: [...NEEDS, ...RUNNING.slice(0, 2), ...DONE.slice(0, 2)] },
+  running: { items: [...RUNNING, ...DONE.slice(0, 2)] },
+  empty: { items: [] },
+  error: { error: 'Specified native messaging host not found.' },
+  long: { items: LONG },
+};
+const RECENT = [
+  { project: 'storefront', title: 'Add product search with typo tolerance', m: 95 },
+  { project: 'docs-site', title: 'Add dark mode to code samples', m: 240 },
+  { project: 'billing-api', title: 'Paginate the invoices endpoint', m: 1500 },
+];
+const CODEX = { seen: min(187), fiveHour: { used: 21, resets: new Date(NOW + 41 * 60000) }, weekly: { used: 3, resets: new Date(NOW + 4 * 86400000) } };
+const ENV = 'local';
+
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function ago(iso) {
+  const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  return m < 1 ? 'now' : m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h` : `${Math.floor(m / 1440)} d`;
+}
+function when(item) {
+  const a = ago(item.since);
+  if (item.reason === 'failed') return a === 'now' ? 'failed now' : `failed ${a} ago`;
+  if (item.group === 'needs') return `waiting ${a}`;
+  if (item.group === 'running') return `for ${a}`;
+  return a === 'now' ? 'now' : `${a} ago`;
+}
+function cells(n, on) {
+  const c = el('span', 'cells'); c.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < n; i++) c.append(el('i', i < on ? 'on' : ''));
+  return c;
+}
+const pct = (item) => Math.round(100 * item.usedTokens / item.maxTokens);
+const kilo = (n) => n >= 1e6 ? `${n / 1e6}M` : `${Math.round(n / 1000)}k`;
+const hhmm = (d) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+const pl = (n, one, many) => n === 1 ? one : many;
+
+let state = 'needs', showAllDone = false;
+
+function row(item) {
+  const a = el('a', 'row');
+  a.href = `t3code://threads/${encodeURIComponent(ENV)}/${encodeURIComponent(item.id)}`;
+  const title = el('span', 'title');
+  if (item.project) title.append(el('span', 'project', `${item.project} · `));
+  title.append(item.title);
+  a.append(el('span', `dot ${item.reason === 'failed' ? 'failed' : item.group}`), title);
+  if (item.usedTokens) {
+    const p = pct(item), ctx = el('span', `ctx${p >= 85 ? ' high' : ''}`);
+    ctx.title = `Context: ${kilo(item.usedTokens)} of ${kilo(item.maxTokens)} tokens`;
+    ctx.append(cells(8, Math.max(1, Math.round(p / 12.5))), el('span', 'mono', `${p}%`), el('span', 'sr', ' context used'));
+    a.append(ctx);
+  } else a.append(el('span'));
+  a.append(el('span', `when mono${item.reason === 'failed' ? ' failed' : ''}`, when(item)));
+  const li = el('li'); li.append(a); return li;
+}
+
+function group(label, list, cls) {
+  const s = el('section', cls), h = el('h2'), ul = el('ul');
+  h.append(el('span', null, label), el('span', 'mono', String(list.length)));
+  const cap = cls === 'done-group' && !showAllDone && list.length > 5 ? 5 : list.length;
+  list.slice(0, cap).forEach((i) => ul.append(row(i)));
+  s.append(h, ul);
+  if (cap < list.length) {
+    const b = el('button', 'more', `Show ${list.length - cap} more`);
+    b.onclick = () => { showAllDone = true; render(); };
+    s.append(b);
+  }
+  return s;
+}
+
+function limits() {
+  const box = el('div', 'limits'), head = el('div', 'limits-head');
+  head.append(el('span', null, 'Codex limits'), el('span', null, `last seen ${ago(CODEX.seen)} ago`));
+  const line = (label, v, resets) => {
+    const r = el('div', 'limit');
+    r.append(el('span', null, label), cells(20, Math.max(1, Math.round(v / 5))), el('span', 'mono', `${v}%`), el('span', 'mono', `resets ${resets}`));
+    return r;
+  };
+  box.append(head,
+    line('5-hour window', CODEX.fiveHour.used, hhmm(CODEX.fiveHour.resets)),
+    line('This week', CODEX.weekly.used, CODEX.weekly.resets.toLocaleDateString('en-GB', { weekday: 'short' })));
+  return box;
+}
+
+const ARROW = '<svg class="arrow" viewBox="0 0 72 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 12h70M59 1l11 11-11 11"/></svg>';
+
+function render() {
+  const data = STATES[state], items = data.items || [];
+  const by = (g) => items.filter((i) => i.group === g);
+  const needs = by('needs'), running = by('running'), done = by('done');
+  const mode = data.error ? 'error' : needs.length ? 'needs' : running.length ? 'running' : 'empty';
+  document.body.dataset.state = mode;
+  document.title = needs.length ? `(${needs.length}) New tab` : 'New tab';
+  $('count').textContent = mode === 'needs' ? needs.length : '';
+
+  const now = new Date(), sheet = $('sheet'), act = $('act');
+  sheet.replaceChildren(); act.replaceChildren();
+  const top = el('div', 'sheet-top');
+  top.append(el('span', null, 'Agent tab'), el('span', null, `${now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, ${hhmm(now)}`));
+  const summary = el('p', 'summary');
+  sheet.append(top, summary);
+  const cta = (label, href) => { const a = el('a', 'cta', label); a.href = href; act.append(a); };
+
+  if (mode === 'needs') {
+    $('headline').textContent = `${needs.length} ${pl(needs.length, 'thread needs', 'threads need')} you`;
+    const failed = needs.filter((i) => i.reason === 'failed').length, waiting = needs.length - failed, parts = [];
+    if (waiting) parts.push(`${waiting} ${pl(waiting, 'is', 'are')} waiting for an answer, the oldest for ${ago(needs[0].since)}.`);
+    if (failed) parts.push(`${failed} ${pl(failed, 'run', 'runs')} failed.`);
+    if (running.length) parts.push(`${running.length} more ${pl(running.length, 'is', 'are')} running.`);
+    summary.textContent = parts.join(' ');
+    cta('Open the oldest', `t3code://threads/${ENV}/${needs[0].id}`);
+    act.insertAdjacentHTML('beforeend', ARROW);
+  } else if (mode === 'running') {
+    $('headline').textContent = `${running.length} ${pl(running.length, 'agent is', 'agents are')} at work`;
+    summary.textContent = 'Nothing needs you right now.';
+  } else if (mode === 'empty') {
+    $('headline').textContent = 'All quiet here';
+    summary.textContent = 'Nothing is running and nothing is waiting on you. All 6 threads from today are finished and read.';
+    cta('Start a new thread', 't3code://new');
+  } else {
+    $('headline').textContent = 'Can\u2019t see T3 Code right now';
+    summary.textContent = 'Your threads are fine. This page just can\u2019t see them.';
+  }
+
+  if (mode === 'error') {
+    const cmd = el('div', 'cmd'), copy = el('button', null, 'Copy');
+    copy.onclick = () => { navigator.clipboard?.writeText('npm run install-host'); copy.textContent = 'Copied'; };
+    cmd.append(el('code', null, 'npm run install-host'), copy);
+    const first = el('p', 'note', 'The helper that reads T3 Code\u2019s local data isn\u2019t answering. Run this in the Agent tab folder, then reload this tab.');
+    first.style.cssText = 'color:var(--fg);margin-bottom:var(--s4)';
+    sheet.append(first, cmd, el('p', 'note', 'If the helper is already installed, open T3 Code once so its data exists.'), el('p', 'detail mono', data.error));
+    return finish(mode);
+  }
+  if (mode === 'empty') {
+    const s = el('section'), h = el('h2'), ul = el('ul');
+    h.append(el('span', null, 'Or pick up a recent project'));
+    for (const r of RECENT) {
+      const a = el('a', 'row'); a.href = 't3code://new';
+      const title = el('span', 'title'); title.append(r.project, el('span', 'project', ` · ${r.title}`));
+      a.append(el('span', 'dot idle'), title, el('span'), el('span', 'when mono', `${ago(min(r.m))} ago`));
+      const li = el('li'); li.append(a); ul.append(li);
+    }
+    s.append(h, ul); sheet.append(s);
+  } else {
+    if (needs.length) sheet.append(group('Needs you', needs, 'needs-group'));
+    if (running.length) sheet.append(group('Running', running, 'running-group'));
+    if (done.length) sheet.append(group('Finished, not opened yet', done, 'done-group'));
+  }
+  sheet.append(limits());
+  finish(mode);
+}
+
+function finish(mode) {
+  const cs = getComputedStyle(document.documentElement);
+  const fill = cs.getPropertyValue(mode === 'needs' ? '--orange' : mode === 'running' ? '--sky' : mode === 'error' ? '--muted' : '--lilac').trim();
+  $('favicon').href = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="${fill}"/></svg>`);
+  document.querySelectorAll('.switcher [data-state]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.state === state));
+  document.querySelectorAll('.switcher [data-theme]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.theme === document.documentElement.dataset.theme));
+}
+
+// a hidden tab animates nothing
+document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('paused', document.hidden));
+
+const q = new URLSearchParams(location.search);
+if (STATES[q.get('state')]) state = q.get('state');
+document.documentElement.dataset.theme = q.get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.querySelector('.switcher').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.state) { state = b.dataset.state; showAllDone = false; }
+  if (b.dataset.theme) document.documentElement.dataset.theme = b.dataset.theme;
+  render();
+});
+render();
+</script>
+</body>
+</html>

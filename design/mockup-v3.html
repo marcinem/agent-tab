@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New tab</title>
+<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "Archivo"; src: url("fonts/Archivo-Variable.ttf") format("truetype"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+@font-face { font-family: "Martian Mono"; src: url("fonts/MartianMono-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  /* spacing scale: 4 8 12 16 24 32 48 64 96 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s6: 24px; --s8: 32px; --s12: 48px; --s16: 64px; --s24: 96px;
+  --r-row: 12px;      /* rows and buttons */
+  --r-sheet: 24px;    /* sheet: 12px row radius + 12px sheet padding */
+  --font: "Archivo", system-ui, -apple-system, sans-serif;
+  --mono: "Martian Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* reading surface */
+  --bg: oklch(0.97 0.012 85);
+  --surface: oklch(0.995 0.003 85);
+  --fg: oklch(0.21 0.012 85);
+  --muted: oklch(0.46 0.012 85);
+  --line: oklch(0.90 0.008 85);
+  --hover: oklch(0.96 0.008 85);
+  --hair: oklch(0.21 0.012 85 / 0.16);
+  --ring: oklch(0.50 0.13 245);
+  --needs: oklch(0.62 0.15 55);
+  --running: oklch(0.50 0.13 245);
+  --done: oklch(0.50 0.11 150);
+  --failed: oklch(0.52 0.19 27);
+  --shadow: 0 24px 64px -24px oklch(0.35 0.06 60 / 0.28), 0 2px 6px oklch(0.35 0.06 60 / 0.06);
+  --shape-shadow: 0 28px 44px -20px oklch(0.40 0.10 50 / 0.35);
+
+  /* the six colours the shapes are cut from */
+  --yellow: oklch(0.91 0.15 95);
+  --orange: oklch(0.77 0.17 50);
+  --pink: oklch(0.81 0.13 5);
+  --green: oklch(0.85 0.15 150);
+  --sky: oklch(0.81 0.10 235);
+  --lilac: oklch(0.81 0.10 300);
+  --on-shape: oklch(0.21 0.03 60);
+
+  /* the field, one set of three washes per state */
+  --needs-1: oklch(0.87 0.11 60);  --needs-2: oklch(0.89 0.09 15);  --needs-3: oklch(0.93 0.11 95);
+  --run-1: oklch(0.88 0.08 232);   --run-2: oklch(0.91 0.10 160);   --run-3: oklch(0.92 0.08 65);
+  --rest-1: oklch(0.92 0.05 300);  --rest-2: oklch(0.94 0.045 222); --rest-3: oklch(0.95 0.055 72);
+  --fog: oklch(0.925 0.006 85);
+
+  /* static grain: dark specks with noisy alpha. Rasterised once per layer. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .7 -.29'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: oklch(0.165 0.008 85);
+  --surface: oklch(0.205 0.008 85);
+  --fg: oklch(0.94 0.008 85);
+  --muted: oklch(0.70 0.01 85);
+  --line: oklch(0.29 0.008 85);
+  --hover: oklch(0.24 0.008 85);
+  --hair: oklch(0.94 0.008 85 / 0.2);
+  --ring: oklch(0.76 0.11 245);
+  --needs: oklch(0.80 0.15 70);
+  --running: oklch(0.76 0.11 245);
+  --done: oklch(0.78 0.12 150);
+  --failed: oklch(0.74 0.15 27);
+  --shadow: 0 24px 64px -24px oklch(0 0 0 / 0.7), 0 2px 6px oklch(0 0 0 / 0.3);
+  --shape-shadow: 0 28px 44px -20px oklch(0 0 0 / 0.6);
+  --yellow: oklch(0.84 0.14 95);
+  --orange: oklch(0.71 0.16 50);
+  --pink: oklch(0.70 0.13 5);
+  --green: oklch(0.75 0.13 150);
+  --sky: oklch(0.70 0.10 235);
+  --lilac: oklch(0.70 0.10 300);
+  --needs-1: oklch(0.31 0.08 50);  --needs-2: oklch(0.27 0.07 15);  --needs-3: oklch(0.29 0.06 90);
+  --run-1: oklch(0.28 0.07 240);   --run-2: oklch(0.27 0.06 165);   --run-3: oklch(0.25 0.04 60);
+  --rest-1: oklch(0.25 0.045 300); --rest-2: oklch(0.24 0.04 230);  --rest-3: oklch(0.23 0.03 70);
+  --fog: oklch(0.21 0.004 85);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 -.27'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+
+/* v3 note tokens */
+:root {
+  --note-needs: oklch(0.92 0.13 95);
+  --note-failed: oklch(0.83 0.11 30);
+  --note-running: oklch(0.88 0.07 232);
+  --note-done: oklch(0.91 0.09 160);
+  --note-paper: oklch(0.985 0.005 85);
+  --note-grey: oklch(0.90 0.004 85);
+  --note-faded: oklch(0.97 0.015 85);
+  --note-ink: oklch(0.21 0.02 85);
+  --note-muted: oklch(0.36 0.03 85);
+  --note-cell: oklch(0.21 0.02 85 / 0.18);
+  --note-shadow: 0 1px 2px oklch(0.30 0.05 60 / 0.14), 0 14px 22px -12px oklch(0.30 0.05 60 / 0.38);
+  --note-lift: 0 30px 40px -16px oklch(0.30 0.05 60 / 0.42);
+  --tape: oklch(0.99 0.02 95 / 0.62);
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .3 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] {
+  --note-needs: oklch(0.85 0.13 95);
+  --note-failed: oklch(0.75 0.12 30);
+  --note-running: oklch(0.79 0.08 232);
+  --note-done: oklch(0.82 0.10 160);
+  --note-paper: oklch(0.90 0.01 85);
+  --note-grey: oklch(0.72 0.005 85);
+  --note-faded: oklch(0.84 0.02 85);
+  --note-muted: oklch(0.31 0.03 85);
+  --note-shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 14px 22px -12px oklch(0 0 0 / 0.7);
+  --note-lift: 0 30px 40px -16px oklch(0 0 0 / 0.75);
+  --tape: oklch(0.97 0.02 95 / 0.4);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 15px/1.4 var(--font); -webkit-font-smoothing: antialiased; }
+h1, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+.mono { font-family: var(--mono); font-size: 11px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---- the board: the field itself. Painted once, moved only by transform. ---- */
+.field { position: fixed; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+.wash {
+  position: absolute; inset: -12%;
+  --w1: var(--rest-1); --w2: var(--rest-2); --w3: var(--rest-3);
+  background:
+    radial-gradient(48% 58% at 16% 22%, var(--w1), transparent 72%),
+    radial-gradient(46% 56% at 44% 86%, var(--w2), transparent 72%),
+    radial-gradient(42% 52% at 86% 12%, var(--w3), transparent 72%),
+    radial-gradient(40% 50% at 88% 88%, var(--w1), transparent 72%),
+    var(--bg);
+  animation: sway-field 34s ease-in-out infinite alternate; will-change: transform;
+}
+[data-state="needs"] .wash { --w1: var(--needs-1); --w2: var(--needs-2); --w3: var(--needs-3); }
+[data-state="running"] .wash { --w1: var(--run-1); --w2: var(--run-2); --w3: var(--run-3); }
+[data-state="error"] .wash { --w1: var(--fog); --w2: var(--fog); --w3: var(--fog); animation: none; }
+.grain { position: absolute; inset: 0; background-image: var(--grain); opacity: 0.4; }
+.plus {
+  position: absolute; left: var(--s8); top: var(--s8); width: 76px; height: 34px; background: var(--fg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M5 0v10M0 5h10' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E") 0 0 / 22px 22px;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M5 0v10M0 5h10' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E") 0 0 / 22px 22px;
+}
+/* three soft shapes resting in the far corner of the board, behind the notes */
+.stage { position: absolute; right: 2vw; bottom: 4vh; width: 46vmin; height: 46vmin; container-type: size; }
+.shape { position: absolute; box-shadow: var(--shape-shadow); will-change: transform; animation: drift var(--t) ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+.pebble { left: 26%; top: 6%; width: 62cqi; aspect-ratio: 1.08; border-radius: 44% 56% 61% 39% / 47% 43% 57% 53%; background: var(--grain), linear-gradient(150deg, var(--sky), var(--lilac) 55%, var(--pink)); --t: 23s; --dx: -4cqi; --dy: 5cqb; --dr: 14deg; }
+.sun { left: 2%; top: 46%; width: 40cqi; aspect-ratio: 1; border-radius: 50%; background: var(--grain), radial-gradient(circle at 32% 30%, var(--yellow), var(--orange) 62%, var(--pink)); --t: 21s; --d: -3s; --dx: 4cqi; --dy: -6cqb; --dr: 0deg; }
+.pill { left: 52%; top: 76%; width: 36cqi; aspect-ratio: 2.3; border-radius: 999px; rotate: -18deg; background: var(--grain), linear-gradient(90deg, var(--yellow), var(--green)); --t: 17s; --d: -9s; --dx: -5cqi; --dy: -4cqb; --dr: 10deg; }
+[data-state="needs"] .shape { --t: 36s; }
+[data-state="empty"] .shape { animation: breathe 9s ease-in-out infinite alternate; animation-delay: var(--d, 0s); }
+[data-state="error"] .stage { filter: saturate(0.12); opacity: 0.55; }
+[data-state="error"] .shape { animation: none; }
+
+@keyframes drift { to { transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--dr)); } }
+@keyframes breathe { to { transform: scale(1.045); } }
+@keyframes sway-field { to { transform: translate3d(3%, -2%, 0) scale(1.06); } }
+@keyframes sway { to { transform: translateY(-3px) rotate(var(--sw, 1deg)); } }
+@keyframes pick { to { transform: translateY(-7px) rotate(1.4deg); } }
+.paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---- board layout ---- */
+.board { position: relative; z-index: 1; min-height: 100dvh; padding: var(--s24) var(--s12) var(--s24); overflow-x: clip; }
+.top { margin-bottom: var(--s12); }
+h1 { font-size: clamp(30px, 3.4vw, 48px); line-height: 1.06; font-weight: 500; letter-spacing: -0.025em; text-wrap: balance; max-width: 12em; }
+.notes { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s8) var(--s6); max-width: min(1180px, 100% - 380px); }
+
+/* ---- a note: one thread, one piece of paper ---- */
+.note {
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s4);
+  width: 208px; min-height: 196px; padding: var(--s4); margin-top: var(--mt, 0px);
+  background: var(--paper-grain), var(--note-done); color: var(--note-ink); text-decoration: none;
+  border-radius: 3px 3px 10px 3px; box-shadow: var(--note-shadow);
+  rotate: var(--r, 0deg); translate: 0 0; scale: 1;
+  transition: translate 180ms var(--ease), scale 180ms var(--ease);
+}
+.note::after { /* the deeper shadow of a lifted note fades in, so the shadow itself never animates */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--note-lift); opacity: 0; z-index: -1; transition: opacity 180ms var(--ease); pointer-events: none;
+}
+a.note:hover, button.note:hover, a.note:focus-visible, button.note:focus-visible { translate: 0 -6px; scale: 1.03; z-index: 2; }
+a.note:hover::after, button.note:hover::after, a.note:focus-visible::after, button.note:focus-visible::after { opacity: 1; }
+.note:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+li:nth-child(6n+1) > .note { --r: -1.8deg; --mt: 6px; --sw: 1deg; --at: 6.4s; --ad: -1s; }
+li:nth-child(6n+2) > .note { --r: 1.4deg; --mt: 0px; --sw: -0.9deg; --at: 7.7s; --ad: -4s; }
+li:nth-child(6n+3) > .note { --r: -0.8deg; --mt: 14px; --sw: 0.8deg; --at: 5.6s; --ad: -2.5s; }
+li:nth-child(6n+4) > .note { --r: 2deg; --mt: 4px; --sw: -1.1deg; --at: 8.3s; --ad: -6s; }
+li:nth-child(6n+5) > .note { --r: -1.3deg; --mt: 10px; --sw: 0.9deg; --at: 6.9s; --ad: -3.3s; }
+li:nth-child(6n) > .note { --r: 0.9deg; --mt: 2px; --sw: -0.8deg; --at: 7.2s; --ad: -5.1s; }
+
+.note.needs { background-color: var(--note-needs); width: 248px; min-height: 232px; padding: var(--s6) var(--s4) var(--s4); }
+.note.failed { background-color: var(--note-failed); }
+.note.running { background-color: var(--note-running); animation: sway var(--at, 7s) ease-in-out infinite alternate; animation-delay: var(--ad, 0s); }
+.note.paper { background-color: var(--note-paper); }
+.note.grey { background-color: var(--note-grey); }
+.note.faded { background-color: var(--note-faded); box-shadow: 0 1px 2px oklch(0.30 0.05 60 / 0.14); }
+li:first-child > .note.needs { animation: pick 2.8s ease-in-out infinite alternate; }
+
+.note .project { font-size: 12.5px; color: var(--note-muted); }
+.note .title { margin-top: var(--s1); font-size: 16px; line-height: 1.25; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.note.needs .title { font-size: 19px; font-weight: 500; letter-spacing: -0.01em; }
+.note .foot { display: grid; gap: var(--s2); color: var(--note-muted); }
+.note .state { color: var(--note-ink); }
+.ctx { display: flex; align-items: center; gap: var(--s2); }
+.cells { display: flex; gap: 2px; flex: 1; max-width: 72px; }
+.cells i { flex: 1; height: 8px; border-radius: 2px; background: var(--note-cell); }
+.cells i.on { background: var(--note-ink); }
+
+/* the pile: finished notes stacked, opened on demand */
+.pile { isolation: isolate; }
+.pile .under { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--paper-grain), var(--note-done); box-shadow: var(--note-shadow); }
+.pile .under:nth-child(1) { rotate: 5deg; translate: 6px 4px; }
+.pile .under:nth-child(2) { rotate: -4deg; translate: -5px 6px; }
+.pile .count { font-size: 19px; font-weight: 500; }
+.pile .peek { margin-top: var(--s2); font-size: 13px; color: var(--note-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.link { text-decoration: underline; text-underline-offset: 3px; }
+
+/* the blank note that starts something */
+.note.blank { border: 1.5px dashed var(--note-muted); box-shadow: none; background: var(--paper-grain), var(--note-paper); width: 248px; min-height: 232px; }
+.note.blank .title { font-size: 19px; font-weight: 500; -webkit-line-clamp: 4; }
+.note.blank svg { width: 28px; height: 28px; }
+
+/* Codex limits: a paper strip taped to the corner. It also carries the date. */
+.strip { position: absolute; right: var(--s12); top: var(--s24); width: 320px; padding: var(--s4); background: var(--paper-grain), var(--note-paper); color: var(--note-ink); border-radius: 3px; box-shadow: var(--note-shadow); rotate: 1.2deg; font-size: 13px; display: grid; gap: var(--s2); }
+.strip::before { content: ""; position: absolute; top: -10px; left: 50%; width: 72px; height: 22px; margin-left: -36px; background: var(--tape); rotate: -3deg; }
+.strip[hidden] { display: none; }
+.strip-head { display: flex; justify-content: space-between; gap: var(--s3); color: var(--note-muted); }
+.strip-head span:first-child { color: var(--note-ink); font-weight: 500; }
+.limit { display: grid; white-space: nowrap; grid-template-columns: 7.5em minmax(0, 1fr) 2.6em; align-items: center; gap: var(--s2); }
+.limit .cells { max-width: none; }
+.limit .mono { text-align: right; }
+.strip .small { color: var(--note-muted); display: flex; justify-content: space-between; gap: var(--s3); }
+
+/* error: one grey note */
+.note.wide { width: min(460px, 100%); min-height: 0; gap: var(--s4); rotate: -0.8deg; }
+.note.wide p { font-size: 16px; line-height: 1.4; }
+.cmd { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s2) var(--s2) var(--s2) var(--s3); border: 1px solid var(--note-muted); border-radius: 8px; }
+.cmd code { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+.cmd button { flex: none; padding: var(--s1) var(--s2); border-radius: 4px; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.cmd button:focus-visible { outline: 2px solid var(--note-ink); outline-offset: 2px; }
+.note.wide .detail { color: var(--note-muted); overflow-wrap: anywhere; line-height: 1.6; }
+
+/* mock-only state switcher */
+.switcher { position: fixed; right: var(--s4); bottom: var(--s4); z-index: 3; max-width: calc(100vw - var(--s8)); display: flex; flex-wrap: wrap; gap: var(--s1); padding: var(--s1); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); font-size: 13px; }
+.switcher button { padding: var(--s1) var(--s3); border-radius: 12px; color: var(--muted); transition: background-color 120ms var(--ease); }
+.switcher button:hover { background: var(--hover); }
+.switcher button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.switcher button[aria-pressed="true"] { background: var(--hover); color: var(--fg); font-weight: 500; }
+.switcher .sep { width: 1px; background: var(--line); margin: var(--s1); }
+
+@media (max-width: 860px) {
+  .board { padding: var(--s16) var(--s4) 160px; }
+  .board { display: flex; flex-direction: column; }
+  .top { display: contents; }
+  h1 { margin-bottom: var(--s8); }
+  .notes { max-width: none; }
+  .plus { left: var(--s4); top: var(--s4); }
+  .strip { position: relative; right: auto; top: auto; order: 3; margin-top: var(--s12); width: 100%; max-width: 360px; rotate: 0.6deg; }
+  .stage { width: 56vmin; height: 56vmin; right: -6vw; bottom: 2vh; opacity: 0.7; }
+}
+@media (max-width: 560px) {
+  /* two narrow columns; notes that need you take the full width */
+  .notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s3); }
+  .note, .note.needs, .note.blank { width: auto; min-height: 168px; padding: var(--s3); --mt: 0px; }
+  li:has(> .note.needs), li:has(> .note.blank), li:has(> .note.wide) { grid-column: 1 / -1; }
+  .note.needs, .note.blank { min-height: 132px; padding: var(--s4); }
+  li:nth-child(n) > .note { --r: calc(var(--rs, 1) * 0.9deg); }
+  li:nth-child(odd) > .note { --rs: -1; }
+  .note .title { font-size: 15px; }
+  .note.needs .title, .note.blank .title { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+<div class="field" aria-hidden="true">
+  <div class="wash"></div><div class="grain"></div><div class="plus"></div>
+  <div class="stage"><div class="shape pebble"></div><div class="shape sun"></div><div class="shape pill"></div></div>
+</div>
+
+<div class="board">
+  <header class="top">
+    <h1 id="headline"></h1>
+    <aside class="strip" id="strip" aria-label="Codex limits"></aside>
+  </header>
+  <main><ul class="notes" id="notes"></ul></main>
+</div>
+
+<nav class="switcher" aria-label="Mockup state (not part of the product)">
+  <button data-state="needs">Needs you</button>
+  <button data-state="running">Running only</button>
+  <button data-state="empty">Empty</button>
+  <button data-state="error">Error</button>
+  <button data-state="long">Long list</button>
+  <span class="sep"></span>
+  <button data-theme="light">Light</button>
+  <button data-theme="dark">Dark</button>
+</nav>
+
+<script>
+// ---- fake data, same shape as host/host.mjs classify(), plus the fields that are not wired yet ----
+const NOW = Date.now(), min = (m) => new Date(NOW - m * 60000).toISOString();
+const t = (id, project, title, group, m, used, reason) => ({ id, project, title, group, reason, since: min(m), usedTokens: used, maxTokens: 1000000 });
+const NEEDS = [
+  t('a1', 'storefront', 'Move checkout to the new tax API', 'needs', 42, 143349, 'waiting'),
+  t('a2', 'docs-site', 'Rewrite the install guide for Windows', 'needs', 17, 388200, 'waiting'),
+  t('a3', 'billing-api', 'Fix flaky invoice rounding test', 'needs', 6, 61800, 'failed'),
+];
+const RUNNING = [
+  t('b1', 'agent-tab', 'Design the empty state', 'running', 3, 212400),
+  t('b2', 'storefront', 'Add product search with typo tolerance', 'running', 11, 874000),
+  t('b3', null, 'Compare three queue libraries', 'running', 24, 95300),
+  t('b4', 'mobile-app', 'Upgrade to the new navigation API', 'running', 51, 506700),
+];
+const DONE = [
+  t('c1', 'docs-site', 'Add dark mode to code samples', 'done', 9),
+  t('c2', 'billing-api', 'Paginate the invoices endpoint', 'done', 34),
+  t('c3', 'mobile-app', 'Remove the unused analytics wrapper', 'done', 68),
+];
+const LONG = [
+  ...NEEDS, t('a4', 'mobile-app', 'Choose between two offline sync strategies', 'needs', 4, 702100, 'waiting'),
+  ...RUNNING, t('b5', 'docs-site', 'Check every link in the API reference', 'running', 58, 301000), t('b6', 'billing-api', 'Backfill currency codes on old invoices', 'running', 73, 918500),
+  ...DONE,
+  t('c4', 'storefront', 'Lazy-load images below the fold', 'done', 95), t('c5', 'agent-tab', 'Write tests for classify', 'done', 122),
+  t('c6', 'storefront', 'Rename cart events to match the tracking plan', 'done', 170), t('c7', null, 'Summarise last week\u2019s error logs', 'done', 205),
+  t('c8', 'docs-site', 'Fix heading order on the changelog page', 'done', 260), t('c9', 'billing-api', 'Bump the PDF renderer and compare output', 'done', 310),
+];
+const STATES = {
+  needs: { items: [...NEEDS, ...RUNNING.slice(0, 2), ...DONE.slice(0, 2)] },
+  running: { items: [...RUNNING, ...DONE.slice(0, 2)] },
+  empty: { items: [] },
+  error: { error: 'Specified native messaging host not found.' },
+  long: { items: LONG },
+};
+const RECENT = [
+  { project: 'storefront', title: 'Add product search with typo tolerance', m: 95 },
+  { project: 'docs-site', title: 'Add dark mode to code samples', m: 240 },
+  { project: 'billing-api', title: 'Paginate the invoices endpoint', m: 1500 },
+];
+const CODEX = { seen: min(187), fiveHour: { used: 21, resets: new Date(NOW + 41 * 60000) }, weekly: { used: 3, resets: new Date(NOW + 4 * 86400000) } };
+const ENV = 'local';
+
+const $ = (id) => document.getElementById(id);
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function ago(iso) {
+  const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  return m < 1 ? 'now' : m < 60 ? `${m} min` : m < 1440 ? `${Math.floor(m / 60)} h` : `${Math.floor(m / 1440)} d`;
+}
+function when(item) {
+  const a = ago(item.since);
+  if (item.reason === 'failed') return a === 'now' ? 'failed now' : `failed ${a} ago`;
+  if (item.group === 'needs') return `waiting ${a}`;
+  if (item.group === 'running') return `for ${a}`;
+  return a === 'now' ? 'now' : `${a} ago`;
+}
+function cells(n, on) {
+  const c = el('span', 'cells'); c.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < n; i++) c.append(el('i', i < on ? 'on' : ''));
+  return c;
+}
+const pct = (item) => Math.round(100 * item.usedTokens / item.maxTokens);
+const kilo = (n) => n >= 1e6 ? `${n / 1e6}M` : `${Math.round(n / 1000)}k`;
+const hhmm = (d) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+const pl = (n, one, many) => n === 1 ? one : many;
+
+
+let state = 'needs', pileOpen = false;
+
+function note(item) {
+  const kind = item.reason === 'failed' ? 'failed needs' : item.group === 'needs' ? 'needs' : item.group === 'running' ? 'running' : 'done';
+  const a = el('a', `note ${kind}`);
+  a.href = `t3code://threads/${encodeURIComponent(ENV)}/${encodeURIComponent(item.id)}`;
+  const head = el('div');
+  if (item.project) head.append(el('div', 'project', item.project));
+  head.append(el('div', 'title', item.title));
+  const foot = el('div', 'foot');
+  if (item.usedTokens) {
+    const p = pct(item), ctx = el('div', 'ctx');
+    ctx.title = `Context: ${kilo(item.usedTokens)} of ${kilo(item.maxTokens)} tokens`;
+    ctx.append(cells(8, Math.max(1, Math.round(p / 12.5))), el('span', 'mono', `${p}%`), el('span', 'sr', ' context used'));
+    foot.append(ctx);
+  }
+  const label = item.group === 'running' ? `running ${when(item)}` : item.group === 'done' ? `finished ${when(item)}` : when(item);
+  foot.append(el('div', 'state mono', label));
+  a.append(head, foot);
+  const li = el('li'); li.append(a); return li;
+}
+
+function strip(now) {
+  const box = $('strip'); box.replaceChildren();
+  const head = el('div', 'strip-head');
+  head.append(el('span', null, 'Agent tab'), el('span', null, `${now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}, ${hhmm(now)}`));
+  const line = (label, v) => { const r = el('div', 'limit'); r.append(el('span', null, label), cells(16, Math.max(1, Math.round(v / 6.25))), el('span', 'mono', `${v}%`)); return r; };
+  const small = (a, b) => { const r = el('div', 'small'); r.append(el('span', null, a), el('span', 'mono', b)); return r; };
+  box.append(head,
+    line('Codex, 5 hours', CODEX.fiveHour.used), small('', `resets ${hhmm(CODEX.fiveHour.resets)}`),
+    line('Codex, week', CODEX.weekly.used), small(`Last seen ${ago(CODEX.seen)} ago`, `resets ${CODEX.weekly.resets.toLocaleDateString('en-GB', { weekday: 'short' })}`));
+}
+
+function render() {
+  const data = STATES[state], items = data.items || [];
+  const by = (g) => items.filter((i) => i.group === g);
+  const needs = by('needs'), running = by('running'), done = by('done');
+  const mode = data.error ? 'error' : needs.length ? 'needs' : running.length ? 'running' : 'empty';
+  document.body.dataset.state = mode;
+  document.title = needs.length ? `(${needs.length}) New tab` : 'New tab';
+  const notes = $('notes'); notes.replaceChildren();
+  $('strip').hidden = mode === 'error';
+  if (mode !== 'error') strip(new Date());
+
+  if (mode === 'error') {
+    $('headline').textContent = 'Can\u2019t see T3 Code right now';
+    const n = el('div', 'note grey wide'), cmd = el('div', 'cmd'), copy = el('button', null, 'Copy');
+    copy.onclick = () => { navigator.clipboard?.writeText('npm run install-host'); copy.textContent = 'Copied'; };
+    cmd.append(el('code', null, 'npm run install-host'), copy);
+    n.append(el('p', null, 'Your threads are fine. The helper that reads T3 Code\u2019s local data isn\u2019t answering. Run this in the Agent tab folder, then reload this tab.'), cmd,
+      el('div', 'project', 'If the helper is already installed, open T3 Code once so its data exists.'), el('div', 'detail mono', data.error));
+    const li = el('li'); li.append(n); notes.append(li);
+    return finish(mode);
+  }
+  if (mode === 'empty') {
+    $('headline').textContent = 'All quiet here';
+    const a = el('a', 'note blank'); a.href = 't3code://new';
+    const head = el('div');
+    head.append(el('div', 'title', 'Start a new thread'), el('div', 'project', 'Nothing is running and nothing is waiting on you.'));
+    head.lastChild.style.marginTop = 'var(--s2)';
+    a.append(head);
+    a.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 2v24M2 14h24"/></svg>');
+    const li = el('li'); li.append(a); notes.append(li);
+    for (const r of RECENT) {
+      const n = el('a', 'note faded'); n.href = 't3code://new';
+      const h = el('div'); h.append(el('div', 'project', 'Pick up again'), el('div', 'title', r.project));
+      const f = el('div', 'foot'); f.append(el('div', 'project', r.title), el('div', 'state mono', `last thread ${ago(min(r.m))} ago`));
+      n.append(h, f);
+      const l = el('li'); l.append(n); notes.append(l);
+    }
+    return finish(mode);
+  }
+
+  $('headline').textContent = mode === 'needs'
+    ? `${needs.length} ${pl(needs.length, 'thread needs', 'threads need')} you`
+    : `${running.length} ${pl(running.length, 'agent is', 'agents are')} at work`;
+  [...needs, ...running].forEach((i) => notes.append(note(i)));
+  if (done.length > 3 && !pileOpen) { // a long board keeps finished work in one pile
+    const b = el('button', 'note done pile'); b.type = 'button';
+    const head = el('div');
+    head.append(el('div', 'count', `${done.length} finished, not opened yet`));
+    done.slice(0, 3).forEach((d) => head.append(el('div', 'peek', d.title)));
+    const foot = el('div', 'foot'); foot.append(el('div', 'state link', 'Spread them out'));
+    b.append(el('span', 'under'), el('span', 'under'), head, foot);
+    b.onclick = () => { pileOpen = true; render(); notes.querySelector('.note.done')?.focus(); };
+    const li = el('li'); li.append(b); notes.append(li);
+  } else done.forEach((i) => notes.append(note(i)));
+  finish(mode);
+}
+
+function finish(mode) {
+  const cs = getComputedStyle(document.documentElement);
+  const fill = cs.getPropertyValue(mode === 'needs' ? '--orange' : mode === 'running' ? '--sky' : mode === 'error' ? '--muted' : '--lilac').trim();
+  $('favicon').href = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="1.5" fill="${fill}" transform="rotate(-6 8 8)"/></svg>`);
+  document.querySelectorAll('.switcher [data-state]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.state === state));
+  document.querySelectorAll('.switcher [data-theme]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.theme === document.documentElement.dataset.theme));
+}
+
+// a hidden tab animates nothing
+document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('paused', document.hidden));
+
+const q = new URLSearchParams(location.search);
+if (STATES[q.get('state')]) state = q.get('state');
+document.documentElement.dataset.theme = q.get('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.querySelector('.switcher').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.state) { state = b.dataset.state; pileOpen = false; }
+  if (b.dataset.theme) document.documentElement.dataset.theme = b.dataset.theme;
+  render();
+});
+render();
+</script>
+</body>
+</html>
